@@ -25,3 +25,9 @@ Desktop.ini
 
 # Cấu hình Claude Code cá nhân (skills dùng chung vẫn được commit)
 .claude/settings.local.json
+
+# Tài liệu môn học, chỉ để tham khảo trên máy
+/AI-SDLC_MedBook_SDD.html
+/Huong_dan_nop_bai_va_phan_bien_MedBook-2.html
+/regression_test_doc.pdf
+/speckit_doc.pdf
