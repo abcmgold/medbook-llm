@@ -36,5 +36,5 @@
   DA-FR-007, DA-FR-008 và DA-FR-018; DA-AC-1.7 và DA-AC-4.7 phụ thuộc vào câu trả lời.
 - Lần kiểm 2 (2026-12-31): 16/16 đạt sau khi nhóm trả lời Q1: A, Q2: A, Q3: A. Bổ sung DA-AC-1.8, 1.9, 2.8,
   4.8, 5.5 và DA-BR-12…14.
-- DA-BR-08…11 vẫn là đề xuất, còn gắn `[CẦN XÁC NHẬN]`; giá trị đã cụ thể nên kiểm thử được, nhưng cần nhóm
-  chốt ở `/speckit-clarify` trước khi lập kế hoạch.
+- Lần kiểm 3 (2026-12-31): 16/16 đạt sau `/speckit-clarify` (5 câu). DA-BR-08…11 đã được nhóm chốt, thêm
+  DA-BR-15 và DA-AC-1.10, 1.11, 1.12, 5.6.
