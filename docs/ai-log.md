@@ -579,3 +579,301 @@ Bạn có muốn tôi commit `tasks.md`, `plan.md`, `research.md` và `quickstar
 ## Hỏi (20:46:26 1/1/2027)
 
 coomit cả ailog nhé, sau đso push lên git
+
+## Trả lời
+
+Tôi đã commit và push lên nhánh `002-doctor-availability`, nhưng **repo GitHub đang công khai**, trong khi đề bài yêu cầu để Private. Tôi mở thử `https://github.com/abcmgold/medbook-llm` mà không đăng nhập thì vẫn xem được, nên ai cũng đọc được đặc tả và nhật ký AI của nhóm.
+
+Để chuyển sang Private, chủ repo vào **Settings → General → Danger Zone → Change repository visibility**. Sau đó nhớ thêm các thành viên, giảng viên và nhóm phản biện vào **Collaborators** nếu họ cần xem.
+
+## Đã push
+
+| Commit | Nội dung |
+| --- | --- |
+| `3a3af41` | `tasks.md` (54 task), kèm cập nhật `plan.md`, `research.md` và `quickstart.md` |
+| `3b4284d` | `docs/ai-log.md`: nhật ký bước Plan và Tasks |
+
+- **Hai commit trước cũng được push cùng:** `a0fe994` (đặc tả) và `020e081` (Plan), vốn mới chỉ có trên máy bạn.
+- **Nhật ký AI:** tôi đã quét phần đang commit và không thấy mật khẩu, token hay email cá nhân.
+- **Lượt trao đổi này** sẽ được ghi vào `ai-log.md` sau khi tôi trả lời, nên file đó sẽ lại hiện là có thay đổi. Bạn có thể commit nó ở bước sau.
+
+Push này cũng kích hoạt CI trên GitHub. Tôi chưa xem kết quả, bạn có thể kiểm tra ở tab **Actions**.
+
+Bước tiếp theo là `/speckit-analyze`, cần sạch lỗi CRITICAL/HIGH trước khi viết code.
+
+---
+
+## Hỏi (21:28:17 1/1/2027)
+
+/speckit-analyze
+
+## Trả lời
+
+## Specification Analysis Report
+
+**Kết luận: chưa qua Gate 1.** Có 2 CRITICAL và 1 HIGH. Cả ba đều sửa được trong tài liệu, nhưng I1 cần nhóm quyết định. Tôi không sửa file nào.
+
+| ID | Loại | Mức | Vị trí | Vấn đề | Đề xuất |
+|---|---|---|---|---|---|
+| C1 | Constitution V | **CRITICAL** | plan.md:46; research §3; data-model:105 | Nguyên tắc V đòi **unique index** làm lớp cuối cho ràng buộc sống còn, còn plan ghi PASS. Chống chồng lấn dùng `EXCLUDE`. Với DA-BR-06 (không có lịch hẹn trong kỳ nghỉ), CSDL chỉ bảo vệ **một phần**: nếu code quên đóng khung, CSDL không chặn. | Đổi thành "ngoại lệ có giải trình", đưa vào Complexity Tracking, ghi rõ phần CSDL không bảo vệ và phần bù (khóa bác sĩ, T038) |
+| C2 | Constitution VI | **CRITICAL** | data-model:102, 103, 106; T017, T032, T034, T043 | Mỗi quy tắc phải có **một** thành phần chịu trách nhiệm, nhưng DA-BR-01, 02, 08 có hai. Chưa nêu cách `leaveService` tra hồ sơ bác sĩ, trong khi service không được gọi service. | Chọn một nơi cho mỗi quy tắc. Với DA-BR-01, dùng một hàm chung ngoài tầng service |
+| I1 | Mâu thuẫn, quyền | **HIGH** | spec:279 (DA-FR-002); `doctors.routes.js:33, 43` | Bác sĩ "chỉ xem được khung giờ của chính mình", nhưng hai API cũ cho **mọi** tài khoản xem khung trống của mọi bác sĩ. Plan và tasks không nhắc tới. | Nhóm chọn: (A) giới hạn DA-FR-002 ở API quản lý lịch, hoặc (B) chặn vai trò bác sĩ ở hai API đó |
+| U1 | Thiếu chi tiết | MEDIUM | T022, T024; DA-FR-010 | Không nói khung **đã gỡ** có tính là "đã có" khi sinh lại không. Nếu quên lọc, bác sĩ xóa ca, tạo lại rồi sinh sẽ ra 0 khung. | Ghi rõ là không tính; thêm test xóa ca → tạo lại → sinh |
+| U2 | Thiếu nguồn | MEDIUM | data-model:83–84; T040 | Nhân viên dời khung đang đóng **ra ngoài** kỳ nghỉ thì khung vẫn đóng. Quy tắc này không có trong spec và không có test. | Nhóm xác nhận, rồi thêm vào spec và T037 |
+| U3 | Thiếu độ phủ | MEDIUM | DA-FR-015; contract dòng 76; T036 | Thông báo trùng kỳ nghỉ không có ngày giờ (nằm trong `details.leaves`), mà T036 chỉ hiển thị lịch hẹn vướng. | T036 hiển thị cả `details.leaves` |
+| A1 | Mơ hồ | MEDIUM | DA-FR-008; research §10 | Spec không định nghĩa "số khung bỏ qua"; cách đếm chỉ có trong research. | Đưa định nghĩa vào DA-FR-008 |
+| T1 | Thuật ngữ | MEDIUM | spec:16–24 | "Đóng", "gỡ" và "chặn" là ba khái niệm chính nhưng không có trong bảng thuật ngữ. "Chặn" còn dùng cho "kỳ nghỉ bị chặn". | Thêm ba định nghĩa; dùng "từ chối" cho kỳ nghỉ |
+| U4 | Thiếu chi tiết | LOW | T009 | "Cập nhật có điều kiện" nhưng không nêu điều kiện. | Ghi rõ: đề xuất còn `pending` và khung vẫn đóng hoặc đã gỡ |
+| I2 | Không khớp | LOW | plan.md (cây file, thứ tự triển khai) | Thiếu `appointmentRepository.js` (T019 có sửa). Plan để giao diện ở cuối, còn tasks làm theo từng story. | Cập nhật plan |
+| I3 | Thứ tự | LOW | T027, T036, T046; research §6 | Form ở US2 và US3 cần `today` từ máy chủ, nhưng API đó tới US5 mới có. | Để trống ngày mặc định cho tới T046 |
+| I4 | Song song | LOW | T005; mục Parallel | T005 gắn [P] nhưng cần cột `doctor_id` từ T003. | Thêm "depends on T003" |
+| U5 | Giới hạn | LOW | contract: `reason`, kỳ nghỉ, `schedule` | Giới hạn 255 ký tự không có trong spec; độ dài kỳ nghỉ và khoảng xem lịch không có giới hạn. | Ghi vào Assumptions |
+| I5 | Không khớp | LOW | quickstart §3 | Thiếu hai cặp đồng thời đã có ở T014: thêm hai ca chồng lấn, hủy lịch/xóa ca. | Bổ sung danh sách |
+
+## Coverage Summary
+
+| Yêu cầu | Có task? | Task | Ghi chú |
+|---|:---:|---|---|
+| DA-FR-001, 003…009, 011…014, 016…021 | Có | Bảng truy vết trong tasks.md | Đủ task code và task test |
+| DA-FR-002 | Có | T005, T010, T017, T018, T034, T044–T046 | Phạm vi chưa rõ (I1) |
+| DA-FR-010 | Có | T003, T024, T025 | Thiếu trường hợp khung đã gỡ (U1) |
+| DA-FR-015 | Có | T003, T006, T030, T032 | Thiếu phần hiển thị (U3) |
+| DA-SC-001, 002, 003, 005, 006, 007 | Có | T052, T022, T038, T038, T051, T002/T048 | – |
+| DA-SC-004 | Có | T028 | Chưa ghi mã trong task |
+
+**Constitution:** C1 và C2. Ngoại lệ của nguyên tắc I đã được giải trình. Tôi không thấy vi phạm ở II, III, IV, VII, VIII.
+
+**Task không gắn mã DA-FR/DA-BR:** T001, T002, T048, T049, T050, T053, T054. Đây là các việc chung, không phải lỗi.
+
+## Metrics
+
+| Chỉ số | Kết quả |
+|---|---|
+| Yêu cầu | 28 (21 DA-FR, 7 DA-SC) |
+| Tiêu chí chấp nhận / quy tắc | 44 / 19 |
+| Task | 54 |
+| Độ phủ yêu cầu và tiêu chí chấp nhận | 100% |
+| Mơ hồ / trùng lặp | 1 / 0 |
+| CRITICAL / HIGH / MEDIUM / LOW | 2 / 1 / 5 / 5 |
+
+**Giới hạn:** độ phủ 100% chỉ cho biết mỗi mục có task, không chứng minh task đủ hay thiết kế đúng. Tôi cũng là bên viết các tài liệu này, nên nhóm cần có người tự đọc lại.
+
+## Next Actions
+
+1. **Chưa chạy `/speckit-implement`.** Sửa C1, C2 và I1 trước, rồi chạy lại `/speckit-analyze`.
+2. **Nên sửa luôn 5 mục MEDIUM**, nhất là U1 vì dễ thành lỗi thật khi code.
+
+**Nhóm cần quyết định hai điểm:**
+- **I1:** tôi đề xuất **A**. Khung trống vốn công khai với mọi tài khoản, còn bác sĩ vẫn không xem được khung đã đặt hay quản lý lịch của người khác.
+- **U2:** tôi đề xuất **giữ khung đóng** cho tới khi nhân viên mở lại hoặc kỳ nghỉ bị hủy. Đây là hành vi đang ghi trong `data-model.md`.
+
+Bạn có muốn tôi sửa cả 13 mục vào tài liệu F04 theo các đề xuất trên (I1 chọn A, U2 giữ khung đóng), rồi chạy lại phần phân tích không?
+
+---
+
+## Hỏi (00:25:10 2/1/2027)
+
+oke, I1 VÀ U2 theo như bạn nói nhé, cập nhật lại toàn bộ đi
+
+## Trả lời
+
+Tôi đã sửa xong toàn bộ phát hiện và rà lại: **không còn CRITICAL hay HIGH**, nên theo lần rà này F04 đạt Gate 1. Chưa commit và chưa có thay đổi code nào. Lượt trước tôi đếm nhầm: có **14** phát hiện (6 LOW), không phải 13.
+
+## Hai quyết định của nhóm
+Cả hai đã được ghi vào Clarifications ngày 02/01/2027:
+- **I1:** bác sĩ vẫn tra cứu được khung trống của mọi bác sĩ như các tài khoản khác. Ca, kỳ nghỉ và lịch ở phần quản lý thì chỉ xem và sửa được của chính mình.
+- **U2:** nhân viên dời khung đang đóng ra ngoài kỳ nghỉ thì khung **vẫn đóng**, cho tới khi nhân viên mở lại hoặc kỳ nghỉ bị hủy. Đây là quy tắc mới DA-BR-20, kèm tiêu chí DA-AC-4.9.
+
+## Các phát hiện còn lại
+
+| Mã | Cách sửa |
+| --- | --- |
+| C1 | Ghi thành ngoại lệ thứ ba trong `plan.md`, nêu rõ phần CSDL không tự bảo vệ được và cách bù |
+| C2 | Mỗi quy tắc có một nơi chịu trách nhiệm. Kiểm quyền của bác sĩ gom vào `src/utils/doctorAccess.js`, hai service cùng dùng |
+| U1 | Khung đã gỡ không tính là khung đã có khi sinh lại; thêm tiêu chí DA-AC-2.9 |
+| U3 | Màn hình hiện ngày giờ của kỳ nghỉ bị trùng |
+| A1, T1 | Định nghĩa "bỏ qua" khi sinh khung, và ba từ "đóng", "chặn", "gỡ" |
+| 6 mục LOW | Đồng bộ `plan.md`, `quickstart.md`, `tasks.md` và phần giả định của đặc tả |
+
+## Kết quả rà lại
+- Đặc tả có **46 tiêu chí, 21 yêu cầu, 20 quy tắc**. Mục nào cũng có task code và task test.
+- Vẫn là **54 task, không đổi số**, nên việc đã chia không bị ảnh hưởng.
+
+**Cần biết khi phản biện:** C1 là rủi ro được chấp nhận và giải trình, không phải đã hết. Nếu code quên đóng một khung trong kỳ nghỉ, CSDL không tự chặn được; phần này dựa vào khóa và test đồng thời ở T038. Tôi vừa viết vừa rà các tài liệu này, nên nhóm cần có người đọc lại, nhất là `spec.md` và phần ngoại lệ trong `plan.md`.
+
+Bước tiếp theo là `/speckit-implement`, bắt đầu từ T001; bước này cần bật Docker.
+
+Bạn có muốn tôi commit các tài liệu F04 vừa sửa cùng `docs/ai-log.md`, rồi push lên nhánh `002-doctor-availability` không? Lần trước tôi kiểm tra thì repo vẫn đang công khai, nên hãy chuyển sang Private trước khi push.
+
+---
+
+## Hỏi (00:29:28 2/1/2027)
+
+
+
+<pasted_content id="7a74">
+┌───────────┬─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│    Mã     │                                                        Cách sửa                                                         │
+├───────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ C1        │ Ghi thành ngoại lệ thứ ba trong plan.md, nêu rõ phần CSDL không tự bảo vệ được và cách bù                               │
+├───────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ C2        │ Mỗi quy tắc có một nơi chịu trách nhiệm. Kiểm quyền của bác sĩ gom vào src/utils/doctorAccess.js, hai service cùng dùng │
+├───────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ U1        │ Khung đã gỡ không tính là khung đã có khi sinh lại; thêm tiêu chí DA-AC-2.9                                             │
+├───────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ U3        │ Màn hình hiện ngày giờ của kỳ nghỉ bị trùng                                                                             │
+├───────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ A1, T1    │ Định nghĩa "bỏ qua" khi sinh khung, và ba từ "đóng", "chặn", "gỡ"                                                       │
+├───────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ 6 mục LOW │ Đồng bộ plan.md, quickstart.md, tasks.md và phần giả định của đặc tả                                                    │
+└───────────┴─────────────────────────────────────────────────────────────────────────────────────────
+</pasted_content id="7a74">
+
+giải thích lại toàn bộ phát hiện này
+
+## Trả lời
+
+Đây là những chỗ tài liệu F04 **chưa khớp hoặc chưa rõ**, tìm thấy trước khi viết code. Chúng không phải lỗi phần mềm, vì F04 chưa có code.
+
+## Hai mục CRITICAL: lệch với constitution
+
+### C1: CSDL không tự chặn được mọi sai sót
+- **Vấn đề:** constitution yêu cầu quy tắc sống còn phải có *unique index* trong CSDL làm lớp chặn cuối. Unique index chỉ phát hiện hai giá trị **bằng nhau**, không phát hiện hai khoảng giờ **chồng lên nhau**. Kế hoạch dùng cách khác (`EXCLUDE`) nhưng lại ghi là "đạt".
+- **Ví dụ:** bác sĩ nghỉ 09:00–11:00 nhưng code quên đóng khung 09:30. CSDL không biết đó là sai, nên bệnh nhân vẫn đặt được.
+- **Cách sửa:** ghi thẳng đây là ngoại lệ và nêu cách bù: khóa dữ liệu khi thao tác và test đồng thời lặp ít nhất 20 lần. **Rủi ro vẫn còn**, nhưng đã được giải trình.
+
+### C2: một quy tắc có hai nơi chịu trách nhiệm
+- **Vấn đề:** constitution yêu cầu mỗi quy tắc chỉ có một nơi phụ trách. Quy tắc "bác sĩ chỉ quản lý lịch của mình" lại nằm ở cả phần ca làm việc và phần kỳ nghỉ.
+- **Hậu quả:** sau này sửa một nơi mà quên nơi kia thì bác sĩ B có thể xóa được kỳ nghỉ của bác sĩ A.
+- **Cách sửa:** viết phép kiểm một lần trong `doctorAccess.js`, cả hai phần cùng gọi. Hai quy tắc DA-BR-02 và DA-BR-08 cũng được chỉ rõ một nơi phụ trách.
+
+## Các mục MEDIUM: dễ làm sai khi code
+
+### U1: khung đã gỡ có cản việc sinh lại không?
+- **Vấn đề:** khung bị gỡ chỉ được ẩn đi, dữ liệu vẫn còn. Trong khi đó, việc sinh khung bỏ qua những giờ "đã có khung".
+- **Ví dụ:** bác sĩ xóa nhầm ca sáng, tạo lại rồi bấm sinh. Nếu code tính cả khung đã ẩn, kết quả là **0 khung**.
+- **Cách sửa:** ghi rõ khung đã gỡ không được tính, kèm tiêu chí DA-AC-2.9 để bắt buộc có test.
+
+### U3: báo trùng nhưng không nói trùng với kỳ nghỉ nào
+- **Vấn đề:** đặc tả yêu cầu cho biết ngày giờ của kỳ nghỉ đã có. API có trả thông tin này, nhưng task làm giao diện không nhắc tới việc hiển thị.
+- **Cách sửa:** bổ sung vào task T036.
+
+### A1: "số khung bỏ qua" nghĩa là gì?
+- **Vấn đề:** hệ thống báo "tạo 3, bỏ qua 1", nhưng đặc tả chưa nói cái gì được đếm là bỏ qua.
+- **Cách sửa:** bỏ qua là khung đủ thời lượng nhưng đã qua giờ, trùng kỳ nghỉ hoặc trùng khung có sẵn. Phần dư cuối ca (ví dụ 15 phút) không được đếm.
+
+### T1: ba từ dễ nhầm
+
+| Từ | Khi nào | Mở lại được không? |
+| --- | --- | --- |
+| **Đóng** | Bác sĩ nghỉ | Có, khi kỳ nghỉ bị hủy |
+| **Chặn** | Nhân viên chủ động khóa khung | Có, chỉ nhân viên mở được |
+| **Gỡ** | Khung không còn khớp ca làm việc | Không |
+
+Trước đây "chặn" còn được dùng cho "kỳ nghỉ bị chặn". Tôi đã đổi thành "bị **từ chối**".
+
+## Sáu mục LOW: chỉnh cho khớp
+
+| Mã | Nội dung |
+| --- | --- |
+| U4 | Nói rõ chỉ hủy đề xuất khi nó còn chờ phản hồi và khung vẫn đang đóng hoặc đã gỡ |
+| I2 | `plan.md` thiếu một file sẽ sửa, và ghi thứ tự làm giao diện khác `tasks.md` |
+| I3 | Form ở US2 và US3 cần ngày "hôm nay" từ máy chủ, nhưng API đó tới US5 mới có; tạm để trống ngày |
+| I4 | T005 phải đợi T003 xong mới làm được |
+| U5 | Ghi rõ lý do nghỉ tối đa 255 ký tự; độ dài kỳ nghỉ và khoảng ngày xem lịch không giới hạn |
+| I5 | Danh sách test đồng thời trong `quickstart.md` thiếu hai trường hợp |
+
+## Nếu cô hỏi khi phản biện
+Hai mục nên nắm chắc nhất là **C1** và **U1**. Với C1, có thể trả lời: *"Unique index không so được khoảng giờ chồng nhau, nên nhóm dùng EXCLUDE, kết hợp khóa và test đồng thời. Nhóm biết phần CSDL chưa bảo vệ được và đã ghi trong plan."*
+
+---
+
+## Hỏi (00:36:52 2/1/2027)
+
+sửa lại 
+
+<pasted_content id="7a74">
+- C1: ghi là ngoại lệ của nguyên tắc V trong Constitution Check và Complexity Tracking.
+    Tách rõ phần EXCLUDE chặn được và phần chỉ dựa vào khóa cùng test (khung giờ nằm
+    trong kỳ nghỉ), kèm phương án đơn giản hơn đã loại và lý do.
+  - C2: doctorAccess.js là hàm dùng chung ở tầng service, không phải service, để không
+    vi phạm nguyên tắc III. Giữ test 403 cho cả ca làm việc và kỳ nghỉ.
+  Cập nhật plan, research, data-model và tasks cho khớp, rồi chạy lại analyze.
+</pasted_content id="7a74">
+
+
+## Trả lời
+
+Tôi đã sửa C1, C2 theo yêu cầu và chạy lại phân tích: **0 CRITICAL, 0 HIGH, 0 MEDIUM, 1 LOW**, đạt Gate 1. Tôi chưa commit và code chưa thay đổi.
+
+## C1: ngoại lệ của nguyên tắc V
+Ngoại lệ được ghi trong Constitution Check và tách thành hai dòng ở Complexity Tracking:
+
+| | (a) Chống chồng lấn | (b) Khung giờ trong kỳ nghỉ |
+| --- | --- | --- |
+| **CSDL chặn được?** | Có, bằng `EXCLUDE`, kể cả khi code sai | **Không** |
+| **Áp dụng cho** | Hai ca, hai kỳ nghỉ, hai khung sinh từ ca chồng nhau | Khung trống bị quên đóng; lưu kỳ nghỉ phủ lên lịch hẹn |
+| **Dựa vào** | Ràng buộc CSDL | Khóa bác sĩ rồi khóa khung, cùng test T037–T039 |
+| **Phương án đơn giản hơn đã loại** | Unique index theo giờ bắt đầu: vẫn nhận 08:00–10:00 cùng 09:00–11:00 | Chỉ kiểm tra, không khóa bác sĩ: khung thêm đúng lúc báo nghỉ sẽ lọt |
+
+`research.md` mục 3 có thêm bảng ghi từng sai sót được chặn hay không và bằng gì. Trigger cũng được nêu là đã loại, dù nó chặn được ở CSDL, vì nó giấu luật nghiệp vụ trong CSDL và vẫn phải tự khóa.
+
+## C2: `doctorAccess.js`
+- **Vị trí:** chuyển từ `src/utils/` sang `src/services/doctorAccess.js`, ghi rõ là hàm dùng chung, **không phải service**.
+- **Giới hạn:** không SQL, không giao dịch, không gọi service hay repository nào, nên không tạo vòng phụ thuộc và không vi phạm nguyên tắc III.
+- **Test 403 giữ cho cả hai:** sửa và xóa ca ở T012, hủy kỳ nghỉ ở T033.
+- **Lý do chọn:** thêm vào `research.md` mục 11, kèm 4 phương án đã loại.
+
+## Kết quả phân tích lại
+
+| Chỉ số | Kết quả |
+| --- | --- |
+| Yêu cầu, quy tắc có cả task code và task test | 21/21 DA-FR, 20/20 DA-BR |
+| Tiêu chí chấp nhận có task test | 46/46 |
+| Tiêu chí thành công (DA-SC) được nhắc trong task | 7/7 |
+| Quy tắc có đúng một dòng phụ trách | 20/20 |
+| Task | 54, số task không đổi |
+| Ngoại lệ constitution | Nguyên tắc I (2 chỗ) và V (2 điểm), đều đã giải trình |
+
+Phát hiện LOW còn lại: `spec.md` vẫn ghi **Status: Draft**. Tôi để nguyên vì nhóm phải là bên duyệt; khi duyệt xong thì đổi trạng thái.
+
+Kết quả này chỉ cho thấy tài liệu khớp nhau. Khóa và các ràng buộc vẫn **chưa được thử trên PostgreSQL 16**; việc đó bắt đầu từ T003.
+
+Bạn có muốn tôi commit các tài liệu F04 cùng `docs/ai-log.md`, rồi push lên nhánh `002-doctor-availability` không? Lần trước tôi kiểm tra thì repo đang công khai, nên hãy chuyển sang Private trước khi push.
+
+---
+
+## Hỏi (00:49:22 2/1/2027)
+
+
+
+<pasted_content id="7a74">
+Sửa hai điểm analyze còn lại, chưa viết code:
+  - T010: demoAuth và requireRole("doctor") chỉ áp dụng cho đường dẫn /doctor, không áp
+    cho cả router gắn ở /api, để API không tồn tại vẫn trả 404 như test hồi quy cũ.
+  - plan.md, dòng nguyên tắc VII: cập nhật số câu hỏi đã đưa vào spec cho đúng.
+</pasted_content id="7a74">
+
+
+## Trả lời
+
+Tôi đã sửa xong hai điểm. Chưa viết code và chưa commit.
+
+## 1. T010: chỉ kiểm quyền trên `/doctor`
+- **Cách làm mới:** `router.use("/doctor", demoAuth, requireRole("doctor"))`, kèm ghi chú không được áp cho cả router.
+- **Vì sao cần sửa:** router này gắn ở `/api`. Nếu áp cho cả router, gọi một API không tồn tại sẽ nhận 401 hoặc 403 thay vì `404 Không tìm thấy API`, làm đỏ test cũ trong `tests/regression/auth-rbac.test.js`.
+- **Không ảnh hưởng `/api/doctors`:** Express khớp theo từng đoạn đường dẫn, nên `/doctor` không bắt nhầm API danh sách bác sĩ.
+
+Tôi cũng cập nhật các chỗ liên quan:
+- **T011:** thêm test API không tồn tại vẫn trả 404 khi không có header, với bệnh nhân và với bác sĩ. `/api/doctor/shifts` không có header thì trả 401.
+- **`contracts/doctor-api.md`:** ghi rõ phạm vi kiểm quyền.
+- **Truy vết:** T010 có thêm mã DA-FR-020 (giữ nguyên hành vi cũ), bảng truy vết đã khớp.
+
+## 2. `plan.md`, nguyên tắc VII
+Sửa từ "ba câu hỏi" thành **7 câu hỏi phát sinh sau bước Clarify**, đúng với số câu trong `spec.md`:
+- **5 câu ngày 01/01/2027:** khi lập và duyệt kế hoạch.
+- **2 câu ngày 02/01/2027:** sau `/speckit-analyze`.
+
+Sau khi sửa, tôi chỉ kiểm lại bảng truy vết và số câu hỏi, chưa chạy lại toàn bộ analyze. Hai điểm này lần trước tôi đã bỏ sót; T010 là lỗi đáng kể vì sẽ làm hỏng test cũ. Vì vậy nhóm vẫn nên có người tự đọc `plan.md` và `tasks.md` trước khi viết code.
+
+Bạn có muốn tôi commit các tài liệu F04 cùng `docs/ai-log.md`, rồi push lên nhánh `002-doctor-availability` không? Lần trước tôi kiểm tra thì repo đang công khai, nên hãy chuyển sang Private trước khi push.
