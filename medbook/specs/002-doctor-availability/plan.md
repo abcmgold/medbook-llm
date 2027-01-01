@@ -112,6 +112,10 @@ public/
     ├── state.js, main.js              # SỬA: nhãn, điều hướng, nhánh vai trò bác sĩ
     └── views/doctor.js                # MỚI
 scripts/check-da-traceability.js       # MỚI: kiểm DA-AC ↔ test
+.github/workflows/ci.yml               # SỬA: chạy check-da-traceability.js trong job static
+../.github/workflows/medbook-ci.yml    # SỬA: như trên (file GitHub thực sự chạy)
+../README.md                           # SỬA: giới thiệu F04, tài khoản bác sĩ, cách chạy và test
+doc/data-model.md, doc/backend-flows.md # SỬA: bảng, cột, thứ tự khóa
 tests/
 ├── doctor-availability.test.js        # MỚI: theo từng DA-AC
 ├── doctor-concurrency.test.js         # MỚI: đồng thời

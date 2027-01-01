@@ -36,7 +36,7 @@ Dùng `select … for no key update` trên `doctors`, không dùng `for update`.
 | Sinh khung giờ | 1 | – | thêm mới | – |
 | Nhân viên thêm khung | 1 | – | thêm mới | – |
 | Nhân viên sửa khung | 1 | đọc, không khóa | 2 | – |
-| Hủy lịch hẹn *(sửa nhẹ)* | – | 1 | 2 | 3 (bỏ qua dòng đang khóa) |
+| Hủy lịch hẹn *(sửa nhẹ)* | 1 | 2 | 3 | 4 (bỏ qua dòng đang khóa) |
 | Đặt lịch *(không sửa)* | – | thêm mới | 1 | – |
 | Nhận đề xuất *(không sửa)* | – | thêm mới | 2 | 1 |
 | Xét danh sách chờ *(không sửa)* | – | – | 1 | thêm mới |
@@ -61,8 +61,12 @@ thì hai bên chờ nhau mãi. Cách xử lý:
 | Báo nghỉ / sinh khung, báo nghỉ / nhân viên thêm hoặc sửa khung | Loại trừ nhau bằng khóa bác sĩ | Bên đến sau thấy dữ liệu đã commit của bên trước |
 | Xóa ca / đặt lịch | Đặt lịch | Khung đã đặt nên được giữ |
 | | Xóa ca | Khung bị gỡ, đặt lịch nhận 409 |
-| Sửa ca / hủy lịch hẹn | Hủy lịch | Khung trống trở lại, sau đó sửa ca gỡ nó |
-| | Sửa ca | Hủy lịch đọc ca mới, gỡ khung |
+| Sửa, xóa ca / hủy lịch hẹn | Loại trừ nhau bằng khóa bác sĩ | Hủy trước: khung trống trở lại, sau đó sửa ca gỡ nó. Sửa ca trước: hủy lịch đọc ca mới, gỡ khung |
+
+**Vì sao hủy lịch hẹn cũng khóa bác sĩ** (bổ sung khi chia task, 01/01/2027): hủy lịch so khung với **mọi ca** của bác sĩ, còn sửa/xóa ca
+chỉ khóa các khung có `source_shift_id` là ca đó. Ví dụ ca A đã xóa, khung còn lịch hẹn, ca B mới phủ đúng giờ. Nếu hủy lịch và xóa ca B chạy
+cùng lúc mà không có khóa chung, hủy lịch thấy ca B còn và mở khung, trong khi xóa ca B không biết tới khung này: khung trống nằm ngoài lịch làm
+việc. `cancelAppointment` tra bác sĩ của lịch hẹn (đọc thường), khóa bác sĩ, rồi mới khóa lịch hẹn và khung. Không tìm thấy lịch hẹn vẫn trả 404 như cũ.
 
 Điều kiện để lập luận này đúng: sau khi có khóa khung giờ, việc đọc lịch hẹn và đọc ca phải là **câu lệnh riêng**. Ở mức
 `READ COMMITTED`, mỗi câu lệnh mới nhìn thấy dữ liệu vừa commit. Việc khóa khung khi sửa ca cũng không được lọc theo

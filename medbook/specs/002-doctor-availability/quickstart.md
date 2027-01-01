@@ -23,6 +23,7 @@ npm run lint
 npm run test:legacy
 npm test
 npm run test:trace
+node scripts/check-da-traceability.js
 git diff --stat main -- tests/api.test.js tests/waitlist.test.js tests/regression tests/e2e package.json
 ```
 
