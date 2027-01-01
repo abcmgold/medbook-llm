@@ -47,6 +47,19 @@ giờ làm hay ngày nghỉ. Muốn báo bận, nhân viên phải chặn từng
 - Q: Khi kỳ nghỉ bị chặn vì vướng lịch hẹn, bác sĩ xem được thông tin nào của bệnh nhân? → A: Tên bệnh nhân,
   ngày, giờ và trạng thái lịch hẹn; không có số điện thoại (DA-FR-013).
 
+### Session 2027-01-01
+
+- Q: Nhân viên đổi giờ một khung sinh từ ca; sau đó bác sĩ sửa ca hoặc lịch hẹn trên khung bị hủy thì sao? → A:
+  Từ lúc nhân viên đổi giờ, coi khung đó là khung tạo tay (DA-FR-007).
+- Q: Nhân viên chặn một khung đang bị đóng do nghỉ; khi bác sĩ hủy kỳ nghỉ, khung có mở lại không? → A: Không,
+  khung vẫn bị chặn cho đến khi nhân viên mở lại (DA-FR-016).
+- Q: Khi bác sĩ xem lịch của mình, khung đã có người đặt hiện thông tin gì? → A: Chỉ hiện "đã đặt", không hiện
+  thông tin bệnh nhân (DA-FR-002).
+- Q: Bác sĩ sửa hoặc xóa ca mà trong đó có khung sinh từ ca đang bị nhân viên chặn thì sao? → A: Xóa ca thì gỡ
+  luôn khung bị chặn; sửa ca thì gỡ khung bị chặn không còn khớp, khung còn khớp vẫn bị chặn (DA-FR-007).
+- Q: Có ngăn nhân viên tạo hoặc đổi giờ thành khung chồng lên khung đã có không? → A: Không, giữ nguyên hành vi
+  hiện có (`HT-GAP-05`, DA-FR-020).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Bác sĩ thiết lập lịch làm việc hằng tuần (Priority: P1)
@@ -95,6 +108,13 @@ hai ca; đăng nhập bác sĩ khác và không sửa được hai ca đó.
 12. **DA-AC-1.12** — **Given** bác sĩ đang nhập một ca đủ dài, **When** thời lượng khung giờ là 10 hoặc 120
     phút, **Then** ca được lưu; **When** là 9, 121 hoặc không phải số nguyên, **Then** hệ thống từ chối;
     **When** bác sĩ không nhập thời lượng, **Then** ca được lưu với 30 phút.
+13. **DA-AC-1.13** — **Given** nhân viên đã đổi giờ một khung sinh từ ca, **When** bác sĩ sửa hoặc xóa ca đó,
+    **Then** khung không bị gỡ; **When** lịch hẹn trên khung đó bị hủy, **Then** khung trống trở lại và danh
+    sách chờ được xét như hiện nay.
+14. **DA-AC-1.14** — **Given** một khung từ hôm nay trở đi sinh từ ca, không có lịch hẹn đang hoạt động và đang bị
+    nhân viên chặn, **When** bác sĩ xóa ca, hoặc sửa ca khiến khung không còn khớp, **Then** khung bị gỡ và
+    nhân viên không thấy, không mở lại được nữa; **When** bác sĩ sửa ca mà khung còn khớp, **Then** khung vẫn bị
+    chặn như cũ.
 
 ---
 
@@ -216,7 +236,7 @@ khung giờ do nhân viên chặn thì vẫn bị chặn.
 
 1. **DA-AC-5.1** — **Given** bác sĩ có khung giờ trống, đã đặt, bị nhân viên chặn và bị đóng do nghỉ,
    **When** bác sĩ xem lịch theo khoảng ngày, **Then** bác sĩ chỉ thấy lịch của mình và phân biệt được
-   bốn tình trạng đó.
+   bốn tình trạng đó; khung đã đặt không kèm thông tin bệnh nhân.
 2. **DA-AC-5.2** — **Given** một kỳ nghỉ đã đóng một số khung giờ trống, **When** bác sĩ hủy kỳ nghỉ,
    **Then** những khung giờ từ hôm nay trở đi do chính kỳ nghỉ đó đóng sẽ trống trở lại.
 3. **DA-AC-5.3** — **Given** một khung giờ đã bị nhân viên chặn trước khi có kỳ nghỉ, **When** bác sĩ tạo
@@ -229,6 +249,8 @@ khung giờ do nhân viên chặn thì vẫn bị chặn.
 6. **DA-AC-5.6** — **Given** kỳ nghỉ đã đóng nhiều khung giờ và chỉ có một bệnh nhân phù hợp đang chờ,
    **When** bác sĩ hủy kỳ nghỉ, **Then** bệnh nhân nhận đúng một đề xuất, cho khung giờ sớm nhất đủ điều
    kiện; các khung còn lại trống bình thường.
+7. **DA-AC-5.7** — **Given** một khung giờ đang bị đóng do kỳ nghỉ, **When** nhân viên gửi lệnh chặn khung đó rồi
+   bác sĩ hủy kỳ nghỉ, **Then** khung giờ vẫn bị chặn và không có đề xuất nào được gửi.
 
 ### Edge Cases
 
@@ -243,6 +265,7 @@ khung giờ do nhân viên chặn thì vẫn bị chặn.
 | Tài khoản bác sĩ không gắn với hồ sơ bác sĩ nào | Từ chối mọi thao tác lịch bằng thông báo rõ ràng | DA-FR-001 |
 | Khung trống bị gỡ do sửa ca đang có đề xuất chờ phản hồi | Đề xuất chuyển sang "không còn hiệu lực", không chuyển người kế tiếp | DA-FR-017 |
 | Lịch hẹn trên khung không còn khớp ca bị hủy sau khi ca đã sửa | Hủy thành công, khung giờ bị gỡ, không gửi đề xuất | DA-AC-1.10 |
+| Khung giờ chồng lấn hai kỳ nghỉ liền nhau (09:15–09:45 với 09:00–09:30 và 09:30–10:00), bác sĩ hủy một kỳ nghỉ | Khung vẫn đóng, chỉ mở lại khi không còn kỳ nghỉ nào chồng lấn | DA-FR-016, DA-FR-019 |
 | Khởi động lại ứng dụng | Ca làm việc và kỳ nghỉ còn nguyên; khung giờ trong kỳ nghỉ không đặt lại được | DA-FR-021 |
 
 ## Requirements *(mandatory)*
@@ -254,7 +277,8 @@ khung giờ do nhân viên chặn thì vẫn bị chặn.
 - **DA-FR-001**: Hệ thống MUST có vai trò bác sĩ; mỗi tài khoản bác sĩ gắn với đúng một hồ sơ bác sĩ và
   mỗi hồ sơ có tối đa một tài khoản.
 - **DA-FR-002**: Bác sĩ MUST chỉ xem và thay đổi được ca làm việc, kỳ nghỉ và khung giờ của chính mình.
-  Quyền được xác định từ tài khoản đang đăng nhập, không từ mã bác sĩ do người dùng gửi lên.
+  Quyền được xác định từ tài khoản đang đăng nhập, không từ mã bác sĩ do người dùng gửi lên. Khi bác sĩ xem
+  lịch, khung đã đặt MUST NOT kèm thông tin bệnh nhân.
 - **DA-FR-003**: Bác sĩ MUST NOT hủy, xác nhận hay đặt lịch hẹn. Bệnh nhân và nhân viên MUST NOT thiết
   lập ca làm việc hay kỳ nghỉ.
 
@@ -266,9 +290,11 @@ khung giờ do nhân viên chặn thì vẫn bị chặn.
   không phải số phút nguyên từ 10 đến 120, hoặc ca ngắn hơn một khung giờ.
 - **DA-FR-006**: Hệ thống MUST từ chối hai ca chồng lấn trong cùng một thứ của cùng bác sĩ.
 - **DA-FR-007**: Khi ca bị sửa hoặc xóa, hệ thống MUST giữ nguyên mọi lịch hẹn đang hoạt động và khung giờ
-  của chúng, và gỡ những khung từ hôm nay trở đi đã sinh từ ca đó mà còn trống hoặc đang đóng do nghỉ,
-  nếu không còn khớp lịch mới. "Khớp" nghĩa là ca sau khi sửa vẫn sinh ra khung có đúng thứ, giờ bắt đầu và
-  giờ kết thúc đó. Khung tạo tay và khung bị nhân viên chặn MUST giữ nguyên. Sửa ca không tự sinh khung mới;
+  của chúng, và gỡ những khung từ hôm nay trở đi đã sinh từ ca đó mà còn trống, đang đóng do nghỉ
+  hoặc đang bị nhân viên chặn, nếu không còn khớp lịch mới. "Khớp" nghĩa là ca sau khi sửa vẫn sinh ra khung có đúng thứ, giờ bắt đầu và
+  giờ kết thúc đó. Khi xóa ca, mọi khung sinh từ ca đó đều không còn khớp. Khung bị chặn mà còn khớp
+  MUST tiếp tục bị chặn. Khung tạo tay MUST giữ nguyên, dù có bị chặn hay không. Khung sinh từ ca mà
+  nhân viên đã đổi giờ được coi là khung tạo tay kể từ lúc đó. Sửa ca không tự sinh khung mới;
   bác sĩ yêu cầu sinh lại theo DA-FR-008. Khi một lịch hẹn trên khung sinh từ ca bị hủy mà tại lúc đó khung
   không còn khớp lịch làm việc, hệ thống MUST gỡ khung thay vì mở lại, và MUST NOT gửi đề xuất. Đây cũng là
   ngoại lệ có chủ đích với nguyên tắc I, phải được giải trình trong kế hoạch kỹ thuật; kết quả trả về cho
@@ -298,7 +324,8 @@ khung giờ do nhân viên chặn thì vẫn bị chặn.
 - **DA-FR-015**: Hệ thống MUST từ chối kỳ nghỉ chồng lấn một kỳ nghỉ đã có của cùng bác sĩ, và cho biết ngày,
   giờ của kỳ nghỉ đã có đó.
 - **DA-FR-016**: Khi hủy kỳ nghỉ, hệ thống MUST mở lại đúng những khung giờ do kỳ nghỉ đó đóng và có ngày
-  từ hôm nay trở đi; khung giờ do nhân viên chặn MUST giữ nguyên.
+  từ hôm nay trở đi; khung giờ do nhân viên chặn, dù chặn trước hay trong kỳ nghỉ, MUST giữ nguyên. Khung còn
+  chồng lấn một kỳ nghỉ khác của bác sĩ MUST tiếp tục đóng và chỉ mở lại khi kỳ nghỉ đó cũng bị hủy.
 
 **Phối hợp với chức năng hiện có**
 
@@ -342,6 +369,10 @@ Theo nguyên tắc VI của constitution, mỗi quy tắc có mã và nguồn qu
 | **DA-BR-09** | Thời lượng khung giờ là số phút nguyên từ 10 đến 120, mặc định 30 | Nhóm 10, Clarifications 31/12/2026 | DA-FR-004, 005 |
 | **DA-BR-10** | Hai kỳ nghỉ của cùng bác sĩ không được chồng lấn | Nhóm 10, Clarifications 31/12/2026 | DA-FR-015 |
 | **DA-BR-11** | Bác sĩ thấy tên bệnh nhân trong danh sách vướng, không thấy số điện thoại | Nhóm 10, Clarifications 31/12/2026 | DA-FR-013 |
+| **DA-BR-16** | Khung sinh từ ca mà nhân viên đã đổi giờ được coi là khung tạo tay | Nhóm 10, Clarifications 01/01/2027 | DA-FR-007 |
+| **DA-BR-17** | Lệnh chặn của nhân viên được giữ sau khi hủy kỳ nghỉ, dù chặn trước hay trong kỳ nghỉ | Nhóm 10, Clarifications 01/01/2027 | DA-FR-016 |
+| **DA-BR-18** | Lịch của bác sĩ không hiện thông tin bệnh nhân ở khung đã đặt | Nhóm 10, Clarifications 01/01/2027 | DA-FR-002 |
+| **DA-BR-19** | Sửa hoặc xóa ca thì gỡ cả khung sinh từ ca đang bị nhân viên chặn nếu không còn khớp; còn khớp thì vẫn bị chặn | Nhóm 10, Clarifications 01/01/2027 | DA-FR-007 |
 
 ### Key Entities
 

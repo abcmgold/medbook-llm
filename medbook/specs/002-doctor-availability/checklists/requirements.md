@@ -38,3 +38,7 @@
   4.8, 5.5 và DA-BR-12…14.
 - Lần kiểm 3 (2026-12-31): 16/16 đạt sau `/speckit-clarify` (5 câu). DA-BR-08…11 đã được nhóm chốt, thêm
   DA-BR-15 và DA-AC-1.10, 1.11, 1.12, 5.6.
+- Lần kiểm 4 (2027-01-01): 16/16 đạt sau khi bổ sung 3 quyết định phát sinh ở `/speckit-plan`: DA-BR-16…18,
+  DA-AC-1.13, 5.7 và trường hợp khung giờ chồng lấn hai kỳ nghỉ liền nhau.
+- Lần kiểm 5 (2027-01-01): 16/16 đạt sau khi nhóm chốt sửa hoặc xóa ca thì gỡ cả khung bị nhân viên chặn
+  không còn khớp (DA-BR-19, DA-AC-1.14, sửa DA-FR-007) và giữ nguyên HT-GAP-05.
