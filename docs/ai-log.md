@@ -361,3 +361,221 @@ Lịch sử Git giờ có hai commit riêng cho Specify (`2a35929`) và Clarify 
 ```text
 /speckit-plan Giữ nguyên stack hiện có (Node.js 20, Express 4, PostgreSQL 16, SQL thuần, giao diện JavaScript thuần), không thêm dependency runtime. Giải trình hai ngoại lệ của nguyên tắc I ở DA-FR-007 (hủy lịch) và DA-FR-018 (nhân viên thêm/sửa khung giờ). Nêu rõ cơ chế khóa cho các thao tác đồng thời ở DA-FR-019, cách xử lý múi giờ (HT-GAP-23), và cách thêm tài khoản bác sĩ mà vẫn giữ nguyên danh sách 8 tài khoản demo. Không sửa test cũ.
 ```
+
+---
+
+## Hỏi (17:02:14 1/1/2027)
+
+ /speckit-plan Giữ nguyên stack hiện có (Node.js 20, Express 4, PostgreSQL 16, SQL
+  thuần, giao diện JavaScript thuần), không thêm dependency runtime. Giải trình hai
+  ngoại lệ của nguyên tắc I ở DA-FR-007 (hủy lịch) và DA-FR-018 (nhân viên thêm/sửa
+  khung giờ). Nêu rõ cơ chế khóa cho các thao tác đồng thời ở DA-FR-019, cách xử lý múi
+  giờ (HT-GAP-23), và cách thêm tài khoản bác sĩ mà vẫn giữ nguyên danh sách 8 tài khoản
+  demo. Không sửa test cũ. Với cơ chế khóa và cách đóng khung giờ khi nghỉ, so sánh ít
+  nhất 2 phương án và nêu lý do chọn. Nếu spec thiếu hoặc mâu thuẫn thì hỏi, không tự
+  quyết.
+
+  - So sánh phương án: giúp bạn có lý do để trả lời khi cô hỏi "vì sao chọn cách này".
+  - Hỏi khi thiếu: tránh để agent tự đặt ra quy tắc.
+
+
+## Trả lời
+
+Kế hoạch kỹ thuật cho F04 đã xong trên nhánh `002-doctor-availability`. Tôi **chưa commit** và chưa viết code ứng dụng.
+
+## Tài liệu đã tạo
+Tất cả nằm trong `specs/002-doctor-availability/`:
+- **`plan.md`**: tổng quan, đối chiếu constitution và giải trình hai ngoại lệ.
+- **`research.md`**: 10 quyết định kèm phương án đã loại. Đây là file nên đọc kỹ nhất để trả lời phản biện.
+- **`data-model.md`**: bảng, cột và ràng buộc.
+- **`contracts/`**: 9 endpoint mới và ảnh hưởng tới endpoint cũ.
+- **`quickstart.md`**: các bước kiểm chứng.
+
+## Trả lời "vì sao chọn cách này"
+
+| Vấn đề | Cách chọn | Lý do chính |
+| --- | --- | --- |
+| Khóa đồng thời (so 4 phương án) | Khóa dòng bác sĩ, rồi khóa dòng khung giờ | Chặn được cả khung giờ chưa tồn tại; code đặt lịch không phải sửa |
+| Đóng khung khi nghỉ (so 4 phương án) | Giữ `status='booked'`, thêm cột ghi kỳ nghỉ nào đã đóng | Các luồng cũ tự từ chối đúng; dữ liệu API cũ trả về không đổi |
+| Múi giờ | Dùng đồng hồ cơ sở dữ liệu như hiện nay | Tránh có hai mốc "hôm nay" trong một hệ thống |
+| Tài khoản bác sĩ | Thêm 6 tài khoản, lọc khỏi danh sách demo | Danh sách vẫn đúng 8; bác sĩ nhập email bằng tay |
+
+## Đặc tả đã thay đổi
+- **Ba câu bạn vừa trả lời** đã được ghi vào đặc tả trước khi viết kế hoạch. Đặc tả giờ có 43 tiêu chí chấp nhận và 18 quy tắc.
+- **Một trường hợp tôi tự bổ sung, bạn xem lại giúp:** một khung giờ có thể vắt qua hai kỳ nghỉ liền nhau. Khi hủy một kỳ nghỉ, khung vẫn đóng cho đến khi kỳ nghỉ kia cũng bị hủy. Nếu mở lại ngay thì bệnh nhân đặt được giờ bác sĩ đang nghỉ.
+
+## Cần biết
+- **Chưa kiểm chứng đủ:** tôi mới thử các ràng buộc dữ liệu trên PGlite (PostgreSQL 19) và chúng chạy đúng. Docker đang tắt nên chưa thử trên PostgreSQL 16, chưa thử đồng thời và chưa chạy `npm test`.
+- **Nghỉ cả ngày hôm nay:** yêu cầu sẽ bị chặn nếu sáng nay đã có lịch hẹn, vì hệ thống không có trạng thái "đã khám xong". Bác sĩ có thể báo nghỉ theo giờ cho phần còn lại của ngày.
+- **Dữ liệu mẫu:** `seed.js` chạy lại mỗi lần khởi động và có thể mở lại khung đang đóng, nên kế hoạch thêm điều kiện bỏ qua cho trường hợp này.
+
+Bước tiếp theo là `/speckit-tasks`, nhưng nên commit riêng bước Plan trước để lịch sử Git đúng trình tự SDD.
+
+Bạn có muốn tôi commit đặc tả đã cập nhật và bộ tài liệu Plan lên nhánh `002-doctor-availability` không?
+
+---
+
+## Hỏi (19:34:42 1/1/2027)
+
+hiện tại nhân viên được ghi đè lên khung đã có của bác sĩ không
+
+## Trả lời
+
+**Có, ở cả hai kiểu.** Code hiện tại không kiểm tra chồng lấn khi nhân viên thêm hoặc sửa khung giờ.
+
+| Thao tác của nhân viên | Code hiện tại | Sau khi làm F04 (theo kế hoạch) |
+| --- | --- | --- |
+| **Thêm khung mới** trùng giờ khung đã có | Được. Khung cũ không bị thay thế mà có **hai khung chồng nhau**, nên hai bệnh nhân có thể đặt cùng giờ với một bác sĩ | Vẫn được |
+| **Đổi giờ** khung đã có | Được, **kể cả khung đang có lịch hẹn**; giờ hẹn của bệnh nhân đổi theo | Vẫn được; khung sinh từ ca thành khung tạo tay |
+| **Mở lại** khung đang có lịch hẹn | Bị chặn (409) | Vẫn bị chặn |
+| Thêm, đổi giờ hoặc mở lại khung **trong kỳ nghỉ của bác sĩ** | Chưa có khái niệm kỳ nghỉ | **Bị chặn (409)** |
+
+Hai khung chồng nhau là lỗi có sẵn, đã được ghi là `HT-GAP-05`. Đặc tả F04 đang chủ ý giữ nguyên hành vi này. F04 chỉ bảo đảm chiều ngược lại: khung **sinh từ ca** không chồng lên khung đã có, kể cả khung nhân viên tạo.
+
+## Có nên chặn luôn không?
+- **A. Giữ nguyên (tôi đề xuất):** đúng phạm vi F04 và không thêm ngoại lệ cho nguyên tắc I (giữ hành vi endpoint cũ). Nếu cô hỏi, nhóm trả lời được rằng đây là lỗ hổng đã biết và nằm ngoài phạm vi.
+- **B. Chặn nhân viên tạo hoặc đổi giờ thành khung chồng lấn:** hợp lý hơn về nghiệp vụ, nhưng phải cập nhật đặc tả và kế hoạch, thêm một phần ngoại lệ cho nguyên tắc I, và quyết định cách xử lý các khung đang chồng nhau sẵn. Tôi cũng cần kiểm tra xem test cũ có tạo khung chồng nhau không.
+
+Nếu cô đưa tình huống này vào Change Request, nhóm có thể làm phương án B lúc đó.
+
+Nhóm chọn A hay B? Nếu chọn A, bạn có muốn tôi commit đặc tả đã cập nhật và bộ tài liệu Plan lên nhánh `002-doctor-availability` luôn không?
+
+---
+
+## Hỏi (19:51:06 1/1/2027)
+
+đối với khi bác sĩ xóa ca, mà trong đó đang có 1 khung giờ bị nhân viên chặn thì cho xóa luôn cả khung giờ đó nhé, docs hiện tại có nhắc đến chỗ này không?
+
+## Trả lời
+
+Docs có nhắc, nhưng **ghi ngược lại**: DA-FR-007 yêu cầu giữ nguyên khung bị nhân viên chặn, cả khi sửa lẫn khi xóa ca. Tôi đã sửa theo ý bạn, chưa commit.
+
+## Quy tắc mới khi xóa ca
+
+| Khung giờ trong ca (từ hôm nay trở đi) | Khi bác sĩ xóa ca |
+| --- | --- |
+| Sinh từ ca, còn trống hoặc đang đóng do nghỉ | Gỡ (như cũ) |
+| Sinh từ ca, **bị nhân viên chặn** | **Gỡ luôn (mới)** |
+| Có lịch hẹn đang hoạt động | Giữ (như cũ) |
+| Nhân viên tạo tay hoặc đã đổi giờ, kể cả khi bị chặn | Giữ (như cũ) |
+
+"Gỡ" ở đây là ẩn khỏi hệ thống, không xóa hẳn dữ liệu, để giữ lịch sử của các lịch hẹn đã hủy.
+
+## Đã cập nhật
+- **Đặc tả:** sửa DA-FR-007, thêm quy tắc DA-BR-19, tiêu chí DA-AC-1.14 và câu hỏi đáp ngày 01/01/2027. Giờ có 44 tiêu chí và 19 quy tắc.
+- **Tài liệu kế hoạch và checklist:** đã đồng bộ theo quy tắc mới. Khung bị chặn và khung đã đặt có cùng trạng thái `booked`, nên kế hoạch ghi rõ phải kiểm tra lịch hẹn trước khi gỡ.
+
+**Hệ quả cần biết:** lệnh chặn mất theo khung. Nếu bác sĩ xóa ca, tạo lại ca đó rồi sinh khung, giờ từng bị chặn sẽ **trống và đặt được**. Nhân viên phải chặn lại nếu vẫn cần.
+
+## Cần bạn xác nhận
+1. Khi bác sĩ chỉ **sửa** ca (ví dụ rút 08:00–12:00 còn 08:00–10:00), khung 11:00 đang bị chặn có gỡ luôn không? Bạn chỉ nói tới xóa ca nên tôi **giữ nguyên khung đó**. Tôi đề xuất gỡ luôn nếu khung không còn khớp ca mới, để sửa và xóa theo cùng một quy tắc.
+2. Việc nhân viên tạo khung chồng lên khung đã có: giữ nguyên như hiện nay (A, tôi đề xuất) hay chặn (B)?
+
+---
+
+## Hỏi (19:52:39 1/1/2027)
+
+sửa ca cũng gỡ luôn, còn khung chồng nhau thì giữ nguyên
+
+## Trả lời
+
+Tôi đã cập nhật cả hai quyết định vào đặc tả, kế hoạch và checklist. Chưa commit và chưa có thay đổi code nào.
+
+**1. Sửa ca cũng gỡ khung bị nhân viên chặn.** Sửa và xóa ca giờ theo cùng một quy tắc (DA-FR-007, DA-BR-19, DA-AC-1.14):
+- **Không còn khớp ca mới thì gỡ.** Ví dụ ca 08:00–12:00 rút còn 08:00–10:00 thì khung 11:00 đang bị chặn sẽ bị gỡ.
+- **Còn khớp ca mới thì vẫn bị chặn.** Trong ví dụ trên, khung 09:00 đang bị chặn vẫn giữ nguyên.
+- **Vẫn không bị ảnh hưởng:** khung có lịch hẹn đang hoạt động, khung tạo tay và khung nhân viên đã đổi giờ.
+
+Nếu bác sĩ đổi **thời lượng khám** hoặc **giờ bắt đầu ca**, nhiều khung có thể không còn khớp cùng lúc, nên các lệnh chặn trên những khung đó cũng mất. Khi sinh lại, các giờ này sẽ trống, và nhân viên cần chặn lại nếu vẫn cần.
+
+**2. Khung chồng nhau giữ nguyên.** Nhân viên vẫn tạo hoặc đổi giờ thành khung chồng lên khung đã có như hiện nay. Tôi đã ghi quyết định này vào phần Clarifications, kèm mã `HT-GAP-05`, để nhóm có căn cứ khi phản biện.
+
+Đặc tả hiện có 44 tiêu chí chấp nhận, 21 yêu cầu và 19 quy tắc. Không còn câu hỏi nào đang chờ nhóm trả lời, nên bước tiếp theo sau khi commit là `/speckit-tasks`.
+
+Bạn có muốn tôi commit đặc tả đã cập nhật và bộ tài liệu Plan lên nhánh `002-doctor-availability` không? Tôi sẽ không đưa `docs/ai-log.md` vào commit này và không push.
+
+---
+
+## Hỏi (19:57:46 1/1/2027)
+
+/speckit-tasks
+
+## Trả lời
+
+Tôi đã tạo `specs/002-doctor-availability/tasks.md` với **51 task**. Mọi task đều đúng định dạng, và cả 44 tiêu chí chấp nhận đều có task test. Tôi chưa viết code và chưa commit gì.
+
+## Các giai đoạn
+
+| Giai đoạn | Số task | Cách kiểm chứng độc lập |
+| --- | :---: | --- |
+| Setup | 2 | Chạy test trên code chưa đổi để lấy mốc so sánh |
+| Nền tảng | 9 | Test cũ vẫn xanh với cấu trúc dữ liệu mới |
+| US1: Lịch làm việc | 10 | Thêm hai ca, tải lại thấy đủ; bác sĩ khác không sửa được |
+| US2: Sinh khung giờ | 6 | Ca 08:00–10:00 ra đúng 4 khung, bệnh nhân đặt được |
+| US3: Báo nghỉ | 8 | Ngày trống thì nghỉ được; ngày có lịch hẹn thì bị chặn kèm danh sách |
+| US4: Bảo vệ kỳ nghỉ | 5 | Báo nghỉ và đặt lịch cùng lúc, lặp ít nhất 20 lần, mỗi lần chỉ một bên thành công |
+| US5: Xem lịch, hủy nghỉ | 5 | Khung do kỳ nghỉ đóng mở lại; khung nhân viên chặn vẫn bị chặn |
+| Hoàn thiện | 6 | Test giao diện, chạy tay, checklist trước khi merge |
+
+- **Phạm vi nhỏ nhất để demo:** US1 và US2. Chỉ riêng US1 thì bệnh nhân chưa thấy gì mới.
+- **Trước khi merge:** cần đủ US1–US4. Nếu có US3 mà thiếu US4, nhân viên vẫn có thể mở khung trong kỳ nghỉ.
+- **Chia việc:** 11 task làm song song được. Sau US1, hai người có thể làm US2 và US3 trên hai nhánh, nhưng có vài file chung nên phải gộp cẩn thận.
+
+## Tôi đã sửa một lỗ hổng trong kế hoạch
+Bản trước không khóa dòng bác sĩ khi hủy lịch hẹn. Nếu bệnh nhân hủy lịch đúng lúc bác sĩ xóa ca, khung có thể mở lại **ngoài lịch làm việc**. Giờ việc hủy lịch cũng khóa dòng bác sĩ trước; quy tắc nghiệp vụ và kết quả trả về không đổi. Tôi đã cập nhật `research.md` mục 1 và thêm test cho tình huống này vào T014.
+
+## Bước tiếp theo
+1. Commit bước Tasks.
+2. Chạy `/speckit-analyze`. Constitution yêu cầu không còn lỗi CRITICAL/HIGH trước khi viết code.
+3. Bật Docker trước khi làm T001. T003 là lần đầu cấu trúc dữ liệu mới chạy trên PostgreSQL 16.
+
+Bạn có muốn tôi commit `tasks.md` và phần sửa `research.md` lên nhánh `002-doctor-availability` không? Tôi sẽ không đưa `docs/ai-log.md` vào commit và không push.
+
+---
+
+## Hỏi (20:39:20 1/1/2027)
+
+
+
+<pasted_content id="7a74">
+Bổ sung tasks.md của F04, chưa viết code:
+  1. Thêm task cập nhật README.md ở thư mục gốc: giới thiệu F04, tài khoản bác sĩ, cách
+     chạy và cách chạy test.
+  2. Ghi mã DA-FR, DA-BR vào từng task liên quan và thêm bảng truy vết DA-FR, DA-BR →
+     task code → task test, phủ đủ 21 DA-FR và 19 DA-BR.
+  3. Thêm việc chạy check-da-traceability.js vào CI, ở cả hai file workflow.
+  4. Chuyển test hủy kỳ nghỉ lên trước T033, hoặc chuyển T033 sang US5.
+</pasted_content id="7a74">
+
+
+## Trả lời
+
+Tôi đã bổ sung đủ bốn điểm vào `tasks.md`. Giờ có **54 task** thay vì 51; chưa viết code và chưa commit.
+
+| Yêu cầu | Đã làm |
+| --- | --- |
+| 1. README | **T053**: giới thiệu F04, 9 endpoint, 6 tài khoản bác sĩ, cách chạy và cách test. Task này đứng sau bước chạy test (T051) và chạy tay (T052) để README ghi số test thật |
+| 2. Truy vết | 47 task có dòng "Mã" ghi DA-FR, DA-BR. Hai bảng mới phủ đủ **21/21 DA-FR** và **19/19 DA-BR**; mã nào cũng có cả task code lẫn task test |
+| 3. CI | **T048**: thêm `check-da-traceability.js` vào job `static` ở cả `medbook/.github/workflows/ci.yml` và `.github/workflows/medbook-ci.yml` |
+| 4. Hủy kỳ nghỉ | Chuyển test lên trước: **T033** là test, **T034** là code |
+
+## Cần biết
+- **Số task đã đổi:** từ T033 cũ trở đi, số task tăng thêm 1 đến 3. Nếu nhóm đã chia việc theo số cũ thì cần xem lại.
+- **Test hủy kỳ nghỉ (điểm 4):** tôi chọn chuyển test lên, vì DA-AC-3.7 (bác sĩ B không xóa được kỳ nghỉ của A) thuộc US3. T033 gồm DA-AC-3.7, 5.2, 5.3, 5.5 và trường hợp hai kỳ nghỉ liền nhau. Test liên quan tới danh sách chờ và xem lịch vẫn ở US5.
+- **Bước CI nằm gần cuối:** script báo đỏ khi còn tiêu chí thiếu test. Nếu thêm từ đầu, mọi lần push trong lúc làm đều đỏ.
+- **7 task không gắn mã:** đó là các việc chung như chuẩn bị môi trường, script, CI, tài liệu và checklist.
+
+Ngoài bốn điểm trên, tôi có ba chỉnh sửa nhỏ:
+- Thêm các file CI, README và `doc/` vào danh sách file trong `plan.md`.
+- Thêm lệnh chạy script vào `quickstart.md`.
+- Bổ sung hai ý test còn thiếu: bác sĩ không đặt hay xác nhận được lịch hẹn (T012), và khung sinh ra hủy được như khung thường (T022).
+
+Bước tiếp theo sau khi commit là `/speckit-analyze`.
+
+Bạn có muốn tôi commit `tasks.md`, `plan.md`, `research.md` và `quickstart.md` lên nhánh `002-doctor-availability` không? Tôi sẽ không đưa `docs/ai-log.md` vào commit và không push.
+
+---
+
+## Hỏi (20:46:26 1/1/2027)
+
+coomit cả ailog nhé, sau đso push lên git
