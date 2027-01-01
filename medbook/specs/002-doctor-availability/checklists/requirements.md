@@ -42,3 +42,5 @@
   DA-AC-1.13, 5.7 và trường hợp khung giờ chồng lấn hai kỳ nghỉ liền nhau.
 - Lần kiểm 5 (2027-01-01): 16/16 đạt sau khi nhóm chốt sửa hoặc xóa ca thì gỡ cả khung bị nhân viên chặn
   không còn khớp (DA-BR-19, DA-AC-1.14, sửa DA-FR-007) và giữ nguyên HT-GAP-05.
+- Lần kiểm 6 (2027-01-02): 16/16 đạt sau khi sửa các phát hiện của `/speckit-analyze`: làm rõ DA-FR-002, 008, 010, 016,
+  thêm DA-BR-20, DA-AC-2.9, 4.9 và thuật ngữ đóng, chặn, gỡ.

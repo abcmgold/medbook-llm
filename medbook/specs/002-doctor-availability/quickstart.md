@@ -59,5 +59,5 @@ Chạy `docker compose up --build`, mở <http://localhost:4300>. Nhập tay ema
 ## 3. Đồng thời
 
 Các test đồng thời chạy trong `npm test`, mỗi cặp ít nhất 20 lần (DA-SC-003): báo nghỉ/đặt lịch, báo nghỉ/nhận đề xuất, báo nghỉ/sinh khung, hai kỳ nghỉ
-chồng lấn, hai lượt sinh, xóa ca/đặt lịch, báo nghỉ/nhân viên mở khung. Sau mỗi lần kiểm tra hai điều: không có response 500; không có lịch hẹn đang hoạt
+chồng lấn, hai lượt sinh, hai ca chồng lấn, xóa ca/đặt lịch, xóa ca/hủy lịch, báo nghỉ/nhân viên mở khung. Sau mỗi lần kiểm tra hai điều: không có response 500; không có lịch hẹn đang hoạt
 động hay khung trống nào chồng lấn kỳ nghỉ.

@@ -1,6 +1,7 @@
 # Contract: API của bác sĩ (mới)
 
-File route: `src/routes/doctor.routes.js`, gắn tại `/api`. Mọi endpoint cần `X-Demo-User-Id` và vai trò `doctor`. Không endpoint nào nhận mã bác sĩ.
+File route: `src/routes/doctor.routes.js`, gắn tại `/api`. Mọi endpoint cần `X-Demo-User-Id` và vai trò `doctor`. Hai kiểm tra này chỉ áp cho
+đường dẫn `/api/doctor/…`; API không tồn tại ở ngoài đó vẫn trả `404 Không tìm thấy API` như cũ. Không endpoint nào nhận mã bác sĩ.
 
 ## Quy ước lỗi
 

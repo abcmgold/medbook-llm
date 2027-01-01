@@ -81,7 +81,7 @@ nhân viên chặn → đã gỡ         : sửa/xóa ca nguồn, ngày từ hô
 ```
 
 Nhân viên đổi giờ khung bất kỳ: `origin='manual'`, `source_shift_id=null`. Gửi lại đúng giờ cũ không tính là đổi giờ. Nhân viên đổi giờ một khung
-đang đóng ra ngoài kỳ nghỉ: trạng thái giữ nguyên như hành vi hiện có; khung mở khi nhân viên mở lại hoặc kỳ nghỉ bị hủy.
+đang đóng ra ngoài kỳ nghỉ: trạng thái giữ nguyên như hành vi hiện có; khung mở khi nhân viên mở lại hoặc kỳ nghỉ bị hủy (DA-BR-20).
 
 ## 5. Định nghĩa dùng chung
 
@@ -93,20 +93,23 @@ Nhân viên đổi giờ khung bất kỳ: `origin='manual'`, `source_shift_id=n
 - Hủy lịch hẹn: so với **mọi ca** của bác sĩ. Nếu khớp một ca khác thì gán `source_shift_id` sang ca đó.
 
 **Lịch hẹn vướng**: `status in ('booked','confirmed')` trên khung chồng lấn. Lịch hẹn sáng nay vẫn tính là đang hoạt động (HT-BR-07), nên xin nghỉ cả
-ngày hôm nay sẽ bị chặn; bác sĩ dùng thời gian nghỉ cho phần còn lại của ngày.
+ngày hôm nay sẽ bị từ chối; bác sĩ dùng thời gian nghỉ cho phần còn lại của ngày.
 
 ## 6. Quy tắc → nơi thực hiện
 
+Mỗi quy tắc có **một** nơi chịu trách nhiệm (nguyên tắc VI); nơi khác chỉ gọi tới, không viết lại luật.
+
 | Mã | Nơi chịu trách nhiệm | Lớp phòng thủ ở CSDL |
 | --- | --- | --- |
-| DA-BR-01 | `scheduleService`, `leaveService` | `one_account_per_doctor` |
-| DA-BR-02 | `appointmentService.cancelAppointment`; `requireRole` ở đặt và xác nhận lịch | – |
+| DA-BR-01 | `services/doctorAccess.js`: hàm dùng chung ở tầng service, không phải service, không SQL. `scheduleService` và `leaveService` gọi sau khi đọc dữ liệu (research §11) | `one_account_per_doctor` |
+| DA-BR-02 | `appointmentService.cancelAppointment` | – |
 | DA-BR-03, 07, 13 | `scheduleService.generateSlots` | `no_overlapping_generated_slots` |
-| DA-BR-04, 05, 06, 10, 11 | `leaveService.createLeave` | `no_overlapping_leaves`, `closed_slot_not_available` |
-| DA-BR-08 | `leaveService.cancelLeave` và route gọi `offerService` | `one_pending_offer_per_patient` (có sẵn) |
+| DA-BR-04, 05, 10, 11 | `leaveService.createLeave` | `no_overlapping_leaves`, `closed_slot_not_available` |
+| DA-BR-06 | `leaveService.createLeave` | **Không có** ràng buộc cho khung trong kỳ nghỉ; chỉ dựa vào khóa và test. `closed_slot_not_available` chỉ giữ khung đã đóng không trống lại (research §3, ngoại lệ V) |
+| DA-BR-08 | `leaveService.cancelLeave`: quyết định khung nào và thứ tự. Route chỉ chuyển danh sách đó cho `offerService` | `one_pending_offer_per_patient` (có sẵn) |
 | DA-BR-09 | `scheduleService` | CHECK `slot_minutes` |
 | DA-BR-12 | `scheduleService.updateShift`, `deleteShift` | – |
-| DA-BR-14, 16, 17 | `slotService` | `closed_slot_not_available` |
+| DA-BR-14, 16, 17, 20 | `slotService` | `closed_slot_not_available` |
 | DA-BR-15 | `appointmentService.cancelAppointment` | `closed_slot_not_available` |
 | DA-BR-18 | `scheduleService.getSchedule` | – |
 | DA-BR-19 | `scheduleService.updateShift`, `deleteShift` | – |

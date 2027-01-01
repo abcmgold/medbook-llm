@@ -93,11 +93,31 @@ khung. Khi hủy nó, nếu còn kỳ nghỉ khác chồng lấn thì chuyển `
 mỗi hồ sơ bác sĩ".
 
 - Nguyên tắc V nói "unique index". Unique index chỉ so sánh **bằng nhau**, không so sánh được **chồng lấn**. `EXCLUDE` cùng
-  vai trò và cũng dựa trên index, nên là cách tương đương phù hợp.
+  vai trò và cũng dựa trên index, nhưng khác câu chữ của nguyên tắc, nên được ghi là ngoại lệ trong plan (Complexity Tracking).
 - Thông thường cách này cần extension `btree_gist`. Thiết kế dùng `int4range(doctor_id, doctor_id, '[]')` để chạy chỉ bằng
   kiểu có sẵn, không cài thêm gì.
 - Khung tạo tay không thuộc ràng buộc này vì HT-GAP-05 vẫn cho phép chồng giờ.
-- Phương án loại: chỉ kiểm tra ở service (vi phạm nguyên tắc V); trigger (che giấu luật nghiệp vụ trong CSDL).
+
+**Ranh giới bảo vệ** (ngoại lệ của nguyên tắc V):
+
+| Sai sót | CSDL chặn? | Bằng gì |
+| --- | :---: | --- |
+| Hai ca chồng lấn | Có | `EXCLUDE no_overlapping_shifts` |
+| Hai kỳ nghỉ chồng lấn | Có | `EXCLUDE no_overlapping_leaves` |
+| Hai khung sinh từ ca chồng lấn | Có | `EXCLUDE no_overlapping_generated_slots` |
+| Khung đã đánh dấu đóng hoặc gỡ lại thành trống | Có | CHECK `closed_slot_not_available` |
+| Hai lịch hẹn đang hoạt động trên một khung | Có | unique index `one_active_appointment_per_slot` (có sẵn) |
+| Khung trống nằm trong kỳ nghỉ mà chưa được đóng | **Không** | Chỉ khóa (mục 1) và test T037–T039 |
+| Lưu kỳ nghỉ phủ lên lịch hẹn đang hoạt động | **Không** | như trên |
+
+Hai dòng cuối so dữ liệu giữa hai bảng, nên unique index, `EXCLUDE` và CHECK đều không biểu diễn được.
+
+| Phương án bị loại | Lý do |
+| --- | --- |
+| Unique index trên (bác sĩ, thứ, giờ bắt đầu) | Đơn giản hơn `EXCLUDE`, nhưng vẫn nhận 08:00–10:00 cùng 09:00–11:00 |
+| Chỉ kiểm tra ở service, không có ràng buộc CSDL | Đơn giản nhất, nhưng bỏ luôn phần CSDL chặn được |
+| Kiểm kỳ nghỉ mà không khóa bác sĩ | Ít code hơn, nhưng khung được thêm đúng lúc báo nghỉ sẽ lọt |
+| Trigger so `slots` với `doctor_leaves` | Chặn được ở CSDL, nhưng giấu luật nghiệp vụ trong CSDL và vẫn phải tự khóa mới đúng khi đồng thời |
 
 **Đã thử ngày 01/01/2027** trên PGlite (PostgreSQL 19, một kết nối), cùng `migrate.js` và `seed.js` hiện có: DDL chạy hai lần không
 lỗi; ca chồng lấn, kỳ nghỉ chồng lấn và khung sinh chồng lấn đều bị từ chối (`23P01`); hai ca chạm mốc được nhận; sinh lần
@@ -159,7 +179,8 @@ Quy tắc khi viết code:
 
 1. "Hôm nay" là `current_date`, "bây giờ" là `localtimestamp`, **tính trong SQL**. Không dùng `new Date()` ở service cho hai việc này.
 2. Ngày trả về bằng `to_char`, không để `pg` đổi sang đối tượng `Date`.
-3. Màn hình bác sĩ lấy ngày mặc định từ trường `today` do máy chủ trả về, không từ máy người dùng.
+3. Màn hình bác sĩ lấy ngày mặc định từ trường `today` do máy chủ trả về, không từ máy người dùng. Trước khi có API xem lịch (US5), các form
+   để trống ngày.
 
 **Hệ quả chấp nhận**, với CSDL chạy UTC:
 
@@ -211,4 +232,21 @@ lượt cho từng khung, mỗi lần có `try/catch` riêng.
 **Phương án loại**: tính bằng vòng lặp JavaScript rồi thêm từng khung. Nhiều lượt truy vấn hơn và phải tính giờ ở hai nơi.
 
 **Cách đếm**: "bỏ qua" là khung trọn vẹn nhưng đã qua giờ, chồng lấn kỳ nghỉ hoặc chồng lấn khung có sẵn. Phần dư cuối ca không phải một khung nên
-không được đếm.
+không được đếm. Khung đã gỡ (`removed_at` khác null) không tính là khung có sẵn (DA-AC-2.9).
+
+## 11. Kiểm quyền sở hữu dùng chung (DA-BR-01, nguyên tắc III và VI)
+
+**Quyết định**: `src/services/doctorAccess.js` là **hàm dùng chung ở tầng service, không phải service**. Nó chỉ nhận dữ liệu đã đọc sẵn rồi báo lỗi 403
+khi tài khoản chưa gắn hồ sơ hoặc bản ghi không thuộc bác sĩ. Nó không có SQL, không mở giao dịch, không gọi repository hay service nào.
+
+- **Nguyên tắc III** cấm service gọi service để tránh vòng phụ thuộc. File này không phụ thuộc service hay repository nào nên không thể tạo vòng. Hai
+  service tự đọc dữ liệu qua repository rồi gọi hàm kiểm.
+- **Ràng buộc quyền sở hữu** phải nằm ở tầng service, nên file đặt trong `src/services/`. Tên không có đuôi `Service` để phân biệt.
+- **Nguyên tắc VI**: luật chỉ viết một nơi. Test 403 vẫn viết riêng cho ca làm việc (T012) và kỳ nghỉ (T033), vì mỗi service có thể quên gọi hàm.
+
+| Phương án bị loại | Lý do |
+| --- | --- |
+| Viết phép kiểm ở cả hai service | Hai nơi giữ một luật, sửa một nơi dễ quên nơi kia |
+| `leaveService` gọi `scheduleService` | Vi phạm nguyên tắc III |
+| Đặt trong `src/utils/` | Kiểm quyền là luật nghiệp vụ, constitution yêu cầu ở tầng service |
+| Middleware ở route | Kiểm quyền rời tầng service, và route phải đọc dữ liệu |

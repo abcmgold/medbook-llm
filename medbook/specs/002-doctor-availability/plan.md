@@ -31,7 +31,7 @@ mới. Ba quyết định chính:
 
 **Constraints**: Giữ 16 endpoint cũ trừ hai ngoại lệ đã duyệt; không sửa test cũ; dùng đồng hồ CSDL (HT-GAP-23)
 
-**Scale/Scope**: 6 bác sĩ demo; 2 bảng, 9 endpoint, 1 màn hình mới; 44 tiêu chí chấp nhận
+**Scale/Scope**: 6 bác sĩ demo; 2 bảng, 9 endpoint, 1 màn hình mới; 46 tiêu chí chấp nhận
 
 ## Constitution Check
 
@@ -41,23 +41,23 @@ mới. Ba quyết định chính:
 | --- | --- | --- |
 | I. Không phá hợp đồng | **Ngoại lệ có giải trình** | Hai ngoại lệ DA-FR-007 và DA-FR-018, xem Complexity Tracking |
 | II. Không thêm dependency | PASS | Chỉ `express`, `pg` |
-| III. Phân lớp | PASS | Service không gọi service; route nối hủy kỳ nghỉ với `offerService` |
+| III. Phân lớp | PASS | Service không gọi service; `services/doctorAccess.js` là hàm dùng chung của tầng service, không phải service (research §11); route nối hủy kỳ nghỉ với `offerService` |
 | IV. SQL tham số hóa | PASS | Mọi giá trị qua `$n` |
-| V. Đồng thời | PASS | Giao dịch và khóa dòng; ràng buộc ở CSDL. Dùng `EXCLUDE` ở chỗ unique index không so được chồng lấn (research §3) |
-| VI. Quy tắc có mã | PASS | DA-BR-01…19, đều có nguồn; không còn `[CẦN XÁC NHẬN]` |
-| VII. Tài liệu trước | PASS | Ba câu hỏi phát sinh khi lập kế hoạch đã vào spec trước |
+| V. Đồng thời | **Ngoại lệ có giải trình** | Giao dịch và khóa dòng: đạt. Lớp cuối ở CSDL có hai điểm lệch: (a) chống chồng lấn dùng `EXCLUDE`, không phải unique index; (b) không có ràng buộc CSDL nào bảo đảm khung giờ nằm trong kỳ nghỉ đã được đóng (DA-BR-06), phần này chỉ dựa vào khóa và test. Xem Complexity Tracking |
+| VI. Quy tắc có mã | PASS | DA-BR-01…20, đều có nguồn; không còn `[CẦN XÁC NHẬN]` |
+| VII. Tài liệu trước | PASS | 7 câu hỏi phát sinh sau Clarify đã vào spec trước khi viết code: 5 câu ngày 01/01/2027 (khi lập và duyệt kế hoạch), 2 câu ngày 02/01/2027 (sau `/speckit-analyze`) |
 | VIII. Test từ AC | Chuyển sang tasks | Mỗi DA-AC ít nhất một test; có test đồng thời |
 | Ràng buộc bổ sung | PASS | Quyền sở hữu ở service; lỗi tiếng Việt; seed không ghi đè dữ liệu bác sĩ |
 
 ### Sau Phase 1
 
-Không phát sinh vi phạm mới. Thiết kế chạm vào `seed.js`, chỉ thêm điều kiện bỏ qua (research §8); khi chưa có dữ liệu F04 thì kết quả như cũ.
+Không phát sinh vi phạm mới ngoài các ngoại lệ đã ghi: hai của nguyên tắc I, một của nguyên tắc V gồm hai điểm (a) và (b). Mỗi quy tắc có một nơi chịu trách nhiệm (data-model §6). Thiết kế chạm vào `seed.js`, chỉ thêm điều kiện bỏ qua (research §8); khi chưa có dữ liệu F04 thì kết quả như cũ.
 
 | Mục kiểm | Cách đáp ứng |
 | --- | --- |
-| G1 | Tên test chứa `DA-AC-x.y`; thêm script kiểm đủ 44 AC |
+| G1 | Tên test chứa `DA-AC-x.y`; thêm script kiểm đủ 46 AC |
 | G2 | Bảng quy tắc trong spec và data-model §6 |
-| G3 | Test 403 khi bác sĩ B sửa ca, xóa ca hoặc xóa kỳ nghỉ của bác sĩ A |
+| G3 | Kiểm quyền ở tầng service (`services/doctorAccess.js`). Test 403 riêng cho ca làm việc (sửa, xóa: T012) và kỳ nghỉ (hủy: T033) |
 | G5 | Test so sánh response của ba endpoint bị chạm ([existing-endpoints](./contracts/existing-endpoints.md)) |
 | G8 | Chạy `/speckit-analyze` trước và sau implement |
 
@@ -94,9 +94,11 @@ src/
 │   ├── leaveRepository.js             # MỚI: kỳ nghỉ, chồng lấn, lịch hẹn vướng
 │   ├── doctorRepository.js            # SỬA: khóa dòng bác sĩ
 │   ├── slotRepository.js              # SỬA: đóng, mở, gỡ khung; lọc khung đã gỡ
+│   ├── appointmentRepository.js       # SỬA: tra bác sĩ của lịch hẹn
 │   ├── offerRepository.js             # SỬA: chuyển đề xuất sang superseded theo khung
 │   └── userRepository.js              # SỬA: lọc danh sách demo; tra hồ sơ bác sĩ
 ├── services/
+│   ├── doctorAccess.js                # MỚI: hàm dùng chung, không phải service; kiểm quyền sở hữu (DA-BR-01)
 │   ├── scheduleService.js             # MỚI: ca, sinh khung, xem lịch
 │   ├── leaveService.js                # MỚI: tạo, xem, hủy kỳ nghỉ
 │   ├── slotService.js                 # SỬA: giao dịch, kiểm kỳ nghỉ (ngoại lệ 2)
@@ -122,7 +124,7 @@ tests/
 └── e2e/doctor.spec.js                 # MỚI
 ```
 
-**Structure Decision**: Giữ cấu trúc phân lớp hiện có. Ca làm việc và kỳ nghỉ tách hai service vì luật và khóa khác nhau; phần dùng chung nằm ở repository.
+**Structure Decision**: Giữ cấu trúc phân lớp hiện có. Ca làm việc và kỳ nghỉ tách hai service vì luật và khóa khác nhau; SQL dùng chung nằm ở repository, kiểm quyền dùng chung nằm ở `services/doctorAccess.js`.
 
 ## Thứ tự triển khai đề xuất
 
@@ -130,7 +132,9 @@ tests/
 2. Ca làm việc (US1), sinh khung (US2).
 3. Kỳ nghỉ (US3), đồng thời và hai ngoại lệ (US4).
 4. Xem lịch, hủy kỳ nghỉ (US5).
-5. Giao diện và E2E.
+5. E2E, tài liệu, CI.
+
+Giao diện làm trong từng story, để mỗi story chạy thử được ngay.
 
 ## Rủi ro
 
@@ -147,3 +151,5 @@ tests/
 | --- | --- | --- |
 | Nguyên tắc I: hủy lịch hẹn có thể gỡ khung thay vì mở lại (DA-FR-007) | Khung không còn thuộc lịch làm việc; mở lại thì bệnh nhân đặt được giờ bác sĩ đã bỏ. Response không đổi. Nhóm chốt 31/12/2026 | Giữ code hủy cũ rồi dọn sau: có khoảng thời gian khung đặt được. Chi tiết: research §5.1 |
 | Nguyên tắc I: thêm lỗi 409 khi nhân viên thêm, đổi giờ hoặc mở khung trong kỳ nghỉ (DA-FR-018) | Nếu nhận, lịch hẹn có thể rơi vào kỳ nghỉ (DA-BR-06). Chỉ xảy ra khi có kỳ nghỉ. Nhóm chốt 31/12/2026 | Nhận rồi tự đóng khung: báo thành công nhưng giờ không mở. Chi tiết: research §5.2 |
+| Nguyên tắc V (a): chống chồng lấn bằng `EXCLUDE` thay cho unique index. **CSDL chặn được**: hai ca chồng lấn, hai kỳ nghỉ chồng lấn, hai khung **sinh từ ca** chồng lấn, kể cả khi code sai | Unique index chỉ so bằng nhau, không so được hai khoảng giờ. `EXCLUDE` cũng là ràng buộc dựa trên index và chặn ở cùng lớp | Unique index trên (bác sĩ, thứ, giờ bắt đầu): đơn giản và đúng câu chữ, nhưng vẫn nhận 08:00–10:00 cùng 09:00–11:00. Chi tiết: research §3 |
+| Nguyên tắc V (b): khung giờ trong kỳ nghỉ (DA-BR-06) không có ràng buộc CSDL làm lớp cuối. **Chỉ dựa vào khóa và test**: nếu code quên đóng một khung trống trong kỳ nghỉ, CSDL không phát hiện và bệnh nhân đặt được | Quy tắc so hai bảng `slots` và `doctor_leaves`; unique index, `EXCLUDE` và CHECK đều không so được hai bảng. Phần bù: mọi thao tác ghi lịch khóa bác sĩ trước, rồi khóa khung (research §1); T037, T038, T039 kiểm kết quả, riêng T038 lặp ít nhất 20 lần mỗi cặp. CSDL chỉ giúp một phần: khung **đã đánh dấu** đóng không thể trống lại (`closed_slot_not_available`) | Chỉ kiểm tra lúc đọc rồi ghi, không khóa bác sĩ: ít code hơn, nhưng khung được thêm vào đúng lúc báo nghỉ sẽ lọt. Trigger so hai bảng cũng bị loại dù chặn được ở CSDL: giấu luật nghiệp vụ trong CSDL và vẫn phải tự khóa mới đúng khi đồng thời. Chi tiết: research §3 |

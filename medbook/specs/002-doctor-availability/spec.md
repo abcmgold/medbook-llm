@@ -22,6 +22,9 @@ giờ làm hay ngày nghỉ. Muốn báo bận, nhân viên phải chặn từng
 | **Kỳ nghỉ** | Gọi chung cho thời gian nghỉ và ngày nghỉ. |
 | **Lịch hẹn đang hoạt động** | Lịch hẹn ở trạng thái đã đặt hoặc đã xác nhận (theo `HT-BR-07`). |
 | **Chồng lấn** | Hai khoảng cùng ngày có phần giờ chung, kể cả một phần. Hai khoảng chỉ chạm nhau ở mốc đầu/cuối (09:00–09:30 và 09:30–10:00) **không** chồng lấn. |
+| **Đóng** (khung giờ) | Khung đang trống bị ngừng nhận đặt do kỳ nghỉ; có thể mở lại khi kỳ nghỉ bị hủy. |
+| **Chặn** (khung giờ) | Nhân viên chủ động ngừng nhận đặt một khung; chỉ nhân viên mở lại. |
+| **Gỡ** (khung giờ) | Khung sinh từ ca không còn khớp lịch làm việc nên bị loại khỏi hệ thống; không mở lại được, lịch sử lịch hẹn vẫn còn. |
 
 ## Clarifications
 
@@ -44,7 +47,7 @@ giờ làm hay ngày nghỉ. Muốn báo bận, nhân viên phải chặn từng
   đang bị chồng lấn (DA-FR-015).
 - Q: Bác sĩ được chọn thời lượng mỗi khung giờ trong giới hạn nào? → A: Số phút nguyên bất kỳ từ 10 đến 120,
   mặc định 30 (DA-FR-004, DA-FR-005).
-- Q: Khi kỳ nghỉ bị chặn vì vướng lịch hẹn, bác sĩ xem được thông tin nào của bệnh nhân? → A: Tên bệnh nhân,
+- Q: Khi kỳ nghỉ bị từ chối vì vướng lịch hẹn, bác sĩ xem được thông tin nào của bệnh nhân? → A: Tên bệnh nhân,
   ngày, giờ và trạng thái lịch hẹn; không có số điện thoại (DA-FR-013).
 
 ### Session 2027-01-01
@@ -59,6 +62,13 @@ giờ làm hay ngày nghỉ. Muốn báo bận, nhân viên phải chặn từng
   luôn khung bị chặn; sửa ca thì gỡ khung bị chặn không còn khớp, khung còn khớp vẫn bị chặn (DA-FR-007).
 - Q: Có ngăn nhân viên tạo hoặc đổi giờ thành khung chồng lên khung đã có không? → A: Không, giữ nguyên hành vi
   hiện có (`HT-GAP-05`, DA-FR-020).
+
+### Session 2027-01-02
+
+- Q: Bác sĩ có được xem khung giờ trống của bác sĩ khác không? → A: Có, qua chức năng tra cứu khung trống sẵn có cho mọi
+  tài khoản. Giới hạn "của chính mình" áp dụng cho ca làm việc, kỳ nghỉ và lịch ở phần quản lý lịch của bác sĩ (DA-FR-002).
+- Q: Nhân viên chỉ đổi giờ một khung đang đóng ra ngoài kỳ nghỉ thì khung có mở không? → A: Không; khung vẫn đóng cho đến
+  khi nhân viên mở lại hoặc kỳ nghỉ đã đóng nó bị hủy (DA-FR-016).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -151,6 +161,8 @@ tay từng khung giờ.
 8. **DA-AC-2.8** — **Given** bác sĩ có lịch làm việc, **When** bác sĩ yêu cầu sinh cho khoảng dài hơn 28
    ngày, có ngày kết thúc trước ngày bắt đầu, hoặc bắt đầu ở quá khứ, **Then** hệ thống từ chối bằng thông
    báo tiếng Việt và không tạo khung nào.
+9. **DA-AC-2.9** — **Given** bác sĩ đã xóa ca và các khung trống của ca đó đã bị gỡ, **When** bác sĩ tạo lại đúng ca
+   đó và sinh khung cho cùng khoảng ngày, **Then** các khung được tạo lại; khung đã gỡ không bị coi là khung đã có.
 
 ---
 
@@ -163,7 +175,7 @@ và chỉ ra lịch hẹn nào bị vướng, để nhân viên giải quyết v
 hại nhất cho bệnh nhân nếu làm sai.
 
 **Independent Test**: Tạo ngày nghỉ cho ngày không có lịch hẹn và thấy các khung giờ trống không còn
-đặt được; tạo ngày nghỉ cho ngày có lịch hẹn và thấy bị chặn kèm danh sách.
+đặt được; tạo ngày nghỉ cho ngày có lịch hẹn và thấy bị từ chối kèm danh sách.
 
 **Acceptance Scenarios**:
 
@@ -203,7 +215,7 @@ nhiều lần; mỗi lần chỉ một bên thành công.
    đặt (ví dụ màn hình chưa tải lại), **Then** hệ thống từ chối theo cách hiện có với khung giờ không
    còn trống và không tạo lịch hẹn.
 2. **DA-AC-4.2** — **Given** một khung giờ trống, **When** bác sĩ báo nghỉ và bệnh nhân đặt khung giờ đó
-   gần như đồng thời, **Then** đúng một trong hai thành công: hoặc có lịch hẹn và kỳ nghỉ bị chặn, hoặc
+   gần như đồng thời, **Then** đúng một trong hai thành công: hoặc có lịch hẹn và kỳ nghỉ bị từ chối, hoặc
    có kỳ nghỉ và lượt đặt bị từ chối.
 3. **DA-AC-4.3** — **Given** một khung giờ trống đang có đề xuất chờ phản hồi, **When** bác sĩ tạo kỳ nghỉ
    phủ khung giờ đó, **Then** kỳ nghỉ được lưu, đề xuất chuyển sang "không còn hiệu lực", bệnh nhân vẫn
@@ -219,6 +231,9 @@ nhiều lần; mỗi lần chỉ một bên thành công.
    tạo hay đổi khung giờ nào.
 8. **DA-AC-4.8** — **Given** bác sĩ không có kỳ nghỉ chồng lấn, **When** nhân viên thêm, đổi giờ, chặn hoặc
    mở lại khung giờ, **Then** kết quả và thông báo giống hệt trước khi có tính năng này.
+9. **DA-AC-4.9** — **Given** một khung đang đóng do kỳ nghỉ, **When** nhân viên chỉ đổi giờ khung đó ra ngoài mọi kỳ nghỉ,
+   **Then** giờ được đổi nhưng khung vẫn đóng và bệnh nhân không đặt được; **When** sau đó nhân viên mở lại khung hoặc
+   bác sĩ hủy kỳ nghỉ đã đóng nó, **Then** khung trống trở lại.
 
 ---
 
@@ -259,7 +274,7 @@ khung giờ do nhân viên chặn thì vẫn bị chặn.
 | Bác sĩ chưa có ca nào mà yêu cầu sinh khung giờ | Không tạo khung nào; báo rõ chưa có lịch làm việc | DA-FR-008 |
 | Khoảng ngày cần sinh nằm hoàn toàn trong ngày nghỉ | Thành công với 0 khung được tạo, không phải lỗi | DA-AC-2.4 |
 | Sinh khung giờ cho hôm nay khi một phần ca đã qua | Không tạo khung có giờ bắt đầu đã qua | DA-FR-009 |
-| Nghỉ nhiều ngày, chỉ một ngày vướng lịch hẹn | Chặn toàn bộ, không lưu một phần | DA-FR-013 |
+| Nghỉ nhiều ngày, chỉ một ngày vướng lịch hẹn | Từ chối toàn bộ, không lưu một phần | DA-FR-013 |
 | Bệnh nhân hủy lịch hẹn đang vướng, bác sĩ báo nghỉ lại | Kỳ nghỉ được lưu | DA-AC-3.4 |
 | Hai yêu cầu báo nghỉ chồng lấn gửi đồng thời | Đúng một yêu cầu thành công | DA-FR-019 |
 | Tài khoản bác sĩ không gắn với hồ sơ bác sĩ nào | Từ chối mọi thao tác lịch bằng thông báo rõ ràng | DA-FR-001 |
@@ -276,7 +291,8 @@ khung giờ do nhân viên chặn thì vẫn bị chặn.
 
 - **DA-FR-001**: Hệ thống MUST có vai trò bác sĩ; mỗi tài khoản bác sĩ gắn với đúng một hồ sơ bác sĩ và
   mỗi hồ sơ có tối đa một tài khoản.
-- **DA-FR-002**: Bác sĩ MUST chỉ xem và thay đổi được ca làm việc, kỳ nghỉ và khung giờ của chính mình.
+- **DA-FR-002**: Ở phần quản lý lịch, bác sĩ MUST chỉ xem và thay đổi được ca làm việc, kỳ nghỉ và khung giờ của chính
+  mình. Việc tra cứu bác sĩ và khung giờ trống vốn mở cho mọi tài khoản MUST giữ nguyên, kể cả với tài khoản bác sĩ.
   Quyền được xác định từ tài khoản đang đăng nhập, không từ mã bác sĩ do người dùng gửi lên. Khi bác sĩ xem
   lịch, khung đã đặt MUST NOT kèm thông tin bệnh nhân.
 - **DA-FR-003**: Bác sĩ MUST NOT hủy, xác nhận hay đặt lịch hẹn. Bệnh nhân và nhân viên MUST NOT thiết
@@ -304,11 +320,12 @@ khung giờ do nhân viên chặn thì vẫn bị chặn.
 
 - **DA-FR-008**: Bác sĩ MUST chọn được một khoảng ngày bắt đầu từ hôm nay trở đi, dài tối đa 28 ngày (tính
   cả ngày đầu và ngày cuối), để hệ thống sinh khung giờ trống từ lịch làm việc. Kết quả MUST cho biết số
-  khung đã tạo và số khung bỏ qua. Hệ thống không tự sinh theo chu kỳ.
+  khung đã tạo và số khung bỏ qua. "Bỏ qua" là khung trọn vẹn nhưng giờ bắt đầu đã qua, chồng lấn kỳ nghỉ hoặc chồng
+  lấn khung đã có; phần dư cuối ca không được đếm. Hệ thống không tự sinh theo chu kỳ.
 - **DA-FR-009**: Khung giờ được chia liên tiếp từ đầu ca theo thời lượng của ca. Hệ thống MUST bỏ phần dư
   không đủ một khung và không sinh khung có giờ bắt đầu đã qua.
 - **DA-FR-010**: Hệ thống MUST NOT sinh khung chồng lấn kỳ nghỉ, hoặc chồng lấn bất kỳ khung giờ đã có nào
-  của bác sĩ đó. Sinh lại cùng khoảng ngày MUST NOT tạo khung trùng.
+  của bác sĩ đó. Khung đã gỡ không tính là khung đã có. Sinh lại cùng khoảng ngày MUST NOT tạo khung trùng.
 - **DA-FR-011**: Khung giờ được sinh MUST được tìm, xem, đặt và hủy như khung giờ do nhân viên tạo.
 
 **Kỳ nghỉ**
@@ -326,6 +343,8 @@ khung giờ do nhân viên chặn thì vẫn bị chặn.
 - **DA-FR-016**: Khi hủy kỳ nghỉ, hệ thống MUST mở lại đúng những khung giờ do kỳ nghỉ đó đóng và có ngày
   từ hôm nay trở đi; khung giờ do nhân viên chặn, dù chặn trước hay trong kỳ nghỉ, MUST giữ nguyên. Khung còn
   chồng lấn một kỳ nghỉ khác của bác sĩ MUST tiếp tục đóng và chỉ mở lại khi kỳ nghỉ đó cũng bị hủy.
+  Khung đang đóng mà nhân viên chỉ đổi giờ ra ngoài kỳ nghỉ MUST vẫn đóng cho đến khi nhân viên mở lại hoặc kỳ nghỉ đã
+  đóng nó bị hủy.
 
 **Phối hợp với chức năng hiện có**
 
@@ -354,10 +373,10 @@ Theo nguyên tắc VI của constitution, mỗi quy tắc có mã và nguồn qu
 
 | Mã | Quy tắc | Nguồn quyết định | Yêu cầu |
 | --- | --- | --- | --- |
-| **DA-BR-01** | Mỗi bác sĩ chỉ quản lý lịch của chính mình | Nhóm 10, mô tả F04, 31/12/2026 | DA-FR-001, 002 |
+| **DA-BR-01** | Mỗi bác sĩ chỉ quản lý lịch của chính mình; khung trống công khai vẫn tra cứu được | Nhóm 10, mô tả F04, 31/12/2026; Clarifications 02/01/2027 | DA-FR-001, 002 |
 | **DA-BR-02** | Bác sĩ không được hủy lịch hẹn | Nhóm 10, mô tả F04, 31/12/2026 | DA-FR-003 |
 | **DA-BR-03** | Khung giờ sinh từ lịch làm việc, trừ kỳ nghỉ, không chồng lấn khung giờ đã có | Nhóm 10, mô tả F04, 31/12/2026 | DA-FR-008…010 |
-| **DA-BR-04** | Kỳ nghỉ vướng lịch hẹn đang hoạt động thì chặn và liệt kê | Nhóm 10, mô tả F04, 31/12/2026 | DA-FR-013 |
+| **DA-BR-04** | Kỳ nghỉ vướng lịch hẹn đang hoạt động thì từ chối và liệt kê | Nhóm 10, mô tả F04, 31/12/2026 | DA-FR-013 |
 | **DA-BR-05** | Khung giờ trong kỳ nghỉ không đặt được, không được đề xuất | Nhóm 10, mô tả F04, 31/12/2026 | DA-FR-014, 017 |
 | **DA-BR-06** | Không có lịch hẹn hoạt động trong kỳ nghỉ, kể cả khi thao tác đồng thời | Nhóm 10, mô tả F04, 31/12/2026 | DA-FR-019 |
 | **DA-BR-07** | Sinh khung giờ mới không kích hoạt danh sách chờ | Đặc tả 001, FR-006 | DA-FR-017 |
@@ -373,6 +392,7 @@ Theo nguyên tắc VI của constitution, mỗi quy tắc có mã và nguồn qu
 | **DA-BR-17** | Lệnh chặn của nhân viên được giữ sau khi hủy kỳ nghỉ, dù chặn trước hay trong kỳ nghỉ | Nhóm 10, Clarifications 01/01/2027 | DA-FR-016 |
 | **DA-BR-18** | Lịch của bác sĩ không hiện thông tin bệnh nhân ở khung đã đặt | Nhóm 10, Clarifications 01/01/2027 | DA-FR-002 |
 | **DA-BR-19** | Sửa hoặc xóa ca thì gỡ cả khung sinh từ ca đang bị nhân viên chặn nếu không còn khớp; còn khớp thì vẫn bị chặn | Nhóm 10, Clarifications 01/01/2027 | DA-FR-007 |
+| **DA-BR-20** | Nhân viên chỉ đổi giờ khung đang đóng ra ngoài kỳ nghỉ thì khung vẫn đóng | Nhóm 10, Clarifications 02/01/2027 | DA-FR-016 |
 
 ### Key Entities
 
@@ -394,7 +414,7 @@ Theo nguyên tắc VI của constitution, mỗi quy tắc có mã và nguồn qu
   giờ khác của cùng bác sĩ.
 - **DA-SC-003**: Trong ít nhất 20 lần thử báo nghỉ và đặt lịch đồng thời, không lần nào còn lịch hẹn đang
   hoạt động trong kỳ nghỉ và không lần nào gây lỗi hệ thống.
-- **DA-SC-004**: 100% yêu cầu nghỉ bị chặn hiển thị đủ mọi lịch hẹn vướng ngay trong lần thử đầu tiên.
+- **DA-SC-004**: 100% yêu cầu nghỉ bị từ chối vì vướng lịch hẹn hiển thị đủ mọi lịch hẹn vướng ngay trong lần thử đầu tiên.
 - **DA-SC-005**: Không có đề xuất danh sách chờ nào được tạo hoặc nhận thành công cho khung giờ trong kỳ
   nghỉ.
 - **DA-SC-006**: Toàn bộ bộ kiểm thử có trước tính năng này vẫn đạt mà không phải sửa ca nào.
@@ -408,10 +428,11 @@ Theo nguyên tắc VI của constitution, mỗi quy tắc có mã và nguồn qu
 - "Hôm nay" và "đã qua" tính theo cùng mốc thời gian mà hệ thống đang dùng. Sai lệch múi giờ đã biết
   (`HT-GAP-23`) không được sửa trong phạm vi này.
 - Tài khoản bác sĩ được cung cấp sẵn dưới dạng dữ liệu demo, dùng cách đăng nhập demo hiện có.
-- Khi kỳ nghỉ bị chặn, nhân viên liên hệ bệnh nhân và hủy lịch bằng chức năng hiện có, rồi bác sĩ báo nghỉ
+- Khi kỳ nghỉ bị từ chối, nhân viên liên hệ bệnh nhân và hủy lịch bằng chức năng hiện có, rồi bác sĩ báo nghỉ
   lại.
 - Hệ thống hiện cho nhân viên tạo hai khung giờ chồng nhau (`HT-GAP-05`). Hành vi đó giữ nguyên; tính năng
   này chỉ bảo đảm khung giờ **được sinh** không chồng lấn.
+- Lý do nghỉ dài tối đa 255 ký tự. Không giới hạn độ dài kỳ nghỉ hay khoảng ngày khi xem lịch.
 
 ### Ngoài phạm vi
 
